@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism IDE — Direction Mockup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* Dark mode tokens (from design-tokens.md) */
+    --bg-base: #09090B;
+    --bg-surface: #111113;
+    --bg-elevated: #18181B;
+    --bg-hover: #1F1F23;
+    --bg-active: #27272A;
+    --bg-input: #0F0F12;
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-default: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.16);
+    --text-primary: #FAFAFA;
+    --text-secondary: #A1A1AA;
+    --text-tertiary: #63636E;
+    --text-ghost: #3F3F46;
+    --accent: #6366F1;
+    --accent-hover: #818CF8;
+    --accent-muted: rgba(99,102,241,0.12);
+    --accent-subtle: rgba(99,102,241,0.06);
+    --success: #22C55E;
+    --warning: #FBBF24;
+    --error: #EF4444;
+    --info: #38BDF8;
+    --ai: #A78BFA;
+    /* Syntax */
+    --kw: #A5B4FC;
+    --str: #34D399;
+    --fn: #7DD3FC;
+    --num: #FCD34D;
+    --tp: #C4B5FD;
+    --cm: #4B5563;
+    /* Spacing */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    /* Radius */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+  }
+
+  .light {
+    --bg-base: #FFFFFF;
+    --bg-surface: #F8F8FA;
+    --bg-elevated: #F0F0F3;
+    --bg-hover: #EBEBEF;
+    --bg-active: #E4E4E8;
+    --bg-input: #FFFFFF;
+    --border-subtle: rgba(0,0,0,0.06);
+    --border-default: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text-primary: #111113;
+    --text-secondary: #63636E;
+    --text-tertiary: #9D9DA6;
+    --text-ghost: #C8C8CE;
+    --accent: #4F46E5;
+    --accent-hover: #6366F1;
+    --accent-muted: rgba(79,70,229,0.08);
+    --accent-subtle: rgba(79,70,229,0.04);
+    --success: #16A34A;
+    --warning: #D97706;
+    --error: #DC2626;
+    --info: #2563EB;
+    --ai: #7C3AED;
+    --kw: #4338CA;
+    --str: #059669;
+    --fn: #2563EB;
+    --num: #B45309;
+    --tp: #7C3AED;
+    --cm: #9CA3AF;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #0A0A0C;
+    color: #FAFAFA;
+    -webkit-font-smoothing: antialiased;
+    padding: 24px;
+  }
+  .light body, body.light-body {
+    background: #E8E8EC;
+    color: #111113;
+  }
+
+  /* ---- Controls ---- */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .scene-tabs {
+    display: flex;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    overflow: hidden;
+  }
+  .scene-tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-right: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  .scene-tab:last-child { border-right: none; }
+  .scene-tab:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .scene-tab.active {
+    color: var(--text-primary);
+    background: var(--accent-muted);
+    font-weight: 500;
+  }
+  .theme-toggle {
+    margin-left: auto;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ---- IDE Frame ---- */
+  .ide-frame {
+    background: var(--bg-base);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  /* Title Bar */
+  .titlebar {
+    height: 38px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .traffic-lights { display: flex; gap: 6px; margin-right: 8px; }
+  .traffic-light { width: 10px; height: 10px; border-radius: 50%; }
+  .nav-btn { color: var(--text-tertiary); font-size: 13px; padding: 2px 6px; cursor: pointer; }
+  .workspace-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .workspace-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .workspace-caret { color: var(--text-ghost); font-size: 10px; }
+  .titlebar-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .titlebar-action {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .titlebar-action:hover { background: var(--bg-hover); color: var(--text-secondary); }
+
+  /* Main content area */
+  .main-area {
+    display: flex;
+    height: 460px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 48px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .sidebar-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    color: var(--text-tertiary);
+    position: relative;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+  }
+  .sidebar-icon:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .sidebar-icon.active { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+  .sidebar-icon.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+  .sidebar-spacer { flex: 1; }
+
+  /* Content area */
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  /* Tab bar */
+  .tab-bar {
+    height: 34px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 13px;
+    color: var(--text-tertiary);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+  .tab .tab-icon { font-size: 11px; }
+  .tab-add { color: var(--text-ghost); padding: 0 10px; font-size: 16px; display: flex; align-items: center; cursor: pointer; }
+  .tab-add:hover { color: var(--text-tertiary); }
+
+  /* Status bar */
+  .statusbar {
+    height: 24px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .statusbar-right { margin-left: auto; display: flex; gap: 12px; }
+
+  /* Terminal area */
+  .terminal-area {
+    flex: 1;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    position: relative;
+  }
+  .term-line { margin: 2px 0; line-height: 20px; }
+  .prompt { color: var(--accent); }
+  .ai-mark { color: var(--ai); }
+  .t-white { color: var(--text-primary); }
+  .t-dim { color: var(--text-ghost); }
+  .t-path { color: var(--info); text-decoration: underline; text-decoration-color: rgba(56,189,248,0.27); }
+  .t-success { color: var(--success); }
+  .t-warning { color: var(--warning); }
+  .t-error { color: var(--error); }
+
+  /* Suggestions bar */
+  .suggestions-bar {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .suggestion-pill {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .suggestion-pill:hover {
+    border-color: var(--border-default);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  /* Autocomplete overlay */
+  .autocomplete-overlay {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 8px 0;
+    margin: 8px 0 8px 28px;
+    max-width: 420px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .autocomplete-group {
+    padding: 6px 12px 2px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-ghost);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .autocomplete-item {
+    padding: 4px 12px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+  .autocomplete-item:hover { background: var(--bg-hover); }
+  .autocomplete-item.selected {
+    color: var(--text-primary);
+    background: var(--accent-muted);
+  }
+  .autocomplete-flag {
+    color: var(--accent-hover);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    min-width: 200px;
+  }
+  .autocomplete-desc { color: var(--text-tertiary); font-size: 12px; }
+  .autocomplete-item.selected .autocomplete-desc { color: var(--text-secondary); }
+  .autocomplete-warning {
+    padding: 6px 12px 4px;
+    font-size: 11px;
+    color: var(--warning);
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 4px;
+  }
+
+  /* Command resolution banner */
+  .resolve-banner {
+    background: var(--bg-surface);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px;
+    margin: 8px 0 8px 28px;
+    max-width: 380px;
+    font-family: 'Inter', sans-serif;
+  }
+  .resolve-banner.warning { border-color: rgba(251,191,36,0.2); }
+  .resolve-cmd { color: var(--text-secondary); font-size: 12px; }
+  .resolve-cmd code { color: var(--accent-hover); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .resolve-source { color: var(--text-ghost); font-size: 11px; margin-top: 4px; }
+  .resolve-hint { color: var(--text-ghost); font-size: 11px; margin-top: 6px; }
+  .resolve-hint kbd {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--bg-elevated);
+  }
+
+  /* Editor area */
+  .editor-pane {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+  }
+  .line-numbers {
+    width: 44px;
+    padding: 8px 0;
+    text-align: right;
+  }
+  .line-num {
+    padding: 0 10px 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-ghost);
+    line-height: 20px;
+  }
+  .editor-code {
+    flex: 1;
+    padding: 8px 0 8px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .code-line { line-height: 20px; white-space: nowrap; min-height: 20px; }
+
+  /* Browser preview pane */
+  .browser-pane {
+    width: 42%;
+    border-left: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+  }
+  .browser-bar {
+    height: 32px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .browser-nav-btn { color: var(--text-ghost); font-size: 11px; padding: 2px 4px; }
+  .browser-url {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .browser-content {
+    flex: 1;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* Bottom terminal panel */
+  .bottom-panel {
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-base);
+  }
+  .bottom-panel-tabs {
+    height: 28px;
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 12px;
+  }
+  .bottom-panel-tab {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    color: var(--text-tertiary);
+  }
+  .bottom-panel-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+  .bottom-panel-content {
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 18px;
+  }
+
+  /* Sub-agent pane */
+  .agent-pane {
+    flex: 1;
+    border-left: 2px solid var(--info);
+    background: #0D0D10;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    overflow: hidden;
+  }
+  .light .agent-pane { background: #F5F5F8; }
+  .agent-header {
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--info);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .agent-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* ---- Scene 6: Tool Approval (Research-informed) ---- */
+  /* Inline tool call card — inspired by Cursor's Claude webview patterns */
+  .tool-call-card {
+    margin: 8px 0;
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .tool-call-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    cursor: pointer;
+  }
+  .tool-call-icon {
+    width: 16px; height: 16px;
+    color: var(--ai);
+    flex-shrink: 0;
+  }
+  .tool-call-name {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-primary);
+  }
+  .tool-call-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--info);
+  }
+  .tool-call-status {
+    margin-left: auto;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  /* Tool body — max-height clip with gradient mask (from Cursor research) */
+  .tool-call-body {
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    max-height: 80px;
+    overflow: hidden;
+    position: relative;
+    background: var(--bg-base);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 18px;
+    -webkit-mask-image: linear-gradient(to bottom, black 50px, transparent 80px);
+    mask-image: linear-gradient(to bottom, black 50px, transparent 80px);
+  }
+  .tool-call-body.expanded {
+    max-height: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tool-expand {
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    background: var(--bg-base);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .tool-expand:hover { color: var(--text-secondary); }
+
+  /* Permission request — inline (from Cursor research) */
+  .permission-request {
+    margin: 8px 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 8px;
+    background: var(--bg-surface);
+  }
+  .permission-title {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .permission-detail {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 6px 8px;
+    background: var(--bg-base);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .permission-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .perm-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .perm-btn-approve {
+    background: var(--accent);
+    color: #FFF;
+    font-weight: 700;
+  }
+  .perm-btn-approve:hover { background: var(--accent-hover); }
+  .perm-btn-deny {
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--border-default);
+  }
+  .perm-btn-deny:hover { background: var(--bg-hover); }
+  .perm-btn-always {
+    background: transparent;
+    color: var(--text-tertiary);
+    box-shadow: inset 0 0 0 1px var(--border-subtle);
+    font-weight: 400;
+  }
+  .perm-btn-always:hover { color: var(--text-secondary); background: var(--bg-hover); }
+
+  /* ---- Scene 7: Diff Staging ---- */
+  .diff-container {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .diff-file-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+  }
+  .diff-file-path { color: var(--text-primary); font-weight: 500; }
+  .diff-file-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .diff-file-badge.modified { background: rgba(251,191,36,0.15); color: var(--warning); }
+  .diff-file-badge.added { background: rgba(34,197,94,0.15); color: var(--success); }
+  .diff-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .diff-action-btn {
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .diff-accept { background: var(--success); color: #FFF; font-weight: 500; }
+  .diff-accept:hover { filter: brightness(1.1); }
+  .diff-reject { background: transparent; color: var(--text-tertiary); box-shadow: inset 0 0 0 1px var(--border-default); }
+  .diff-reject:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .diff-lines { padding: 4px 0; overflow: hidden; }
+  .diff-line {
+    display: flex;
+    line-height: 20px;
+    padding: 0 12px;
+  }
+  .diff-line-num {
+    width: 36px;
+    text-align: right;
+    padding-right: 8px;
+    color: var(--text-ghost);
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .diff-line-content { flex: 1; white-space: pre; }
+  .diff-line.removed {
+    background: rgba(239,68,68,0.08);
+    color: var(--error);
+  }
+  .diff-line.added {
+    background: rgba(34,197,94,0.08);
+    color: var(--success);
+  }
+  .diff-line.context { color: var(--text-tertiary); }
+  .diff-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0;
+    font-size: 11px;
+    color: var(--text-ghost);
+    background: var(--bg-surface);
+    cursor: pointer;
+    gap: 8px;
+  }
+  .diff-collapse:hover { color: var(--text-tertiary); }
+
+  /* ---- Scene 8: Chat integrated with terminal ---- */
+  .chat-terminal-split {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .chat-pane {
+    width: 380px;
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .chat-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+  .chat-header-model {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 400;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .chat-message { padding: 8px 0; }
+  .chat-user-msg {
+    display: inline-block;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    padding: 4px 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+    max-width: 100%;
+    white-space: pre-wrap;
+  }
+  .chat-assistant-msg {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+  .chat-assistant-msg p { margin: 6px 0; }
+  .chat-assistant-msg code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg-elevated);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  /* Gradient overlay at bottom of chat (from Cursor research — 150px) */
+  .chat-gradient {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--bg-base));
+    pointer-events: none;
+    z-index: 2;
+  }
+  /* Floating chat input (from Cursor research — absolute positioned) */
+  .chat-input-container {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 20;
+  }
+  .chat-input {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+    resize: none;
+  }
+  .chat-input::placeholder { color: var(--text-tertiary); }
+  .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .chat-input-hint {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 0;
+    font-size: 10px;
+    color: var(--text-ghost);
+  }
+
+  /* Permission mode indicator (from Cursor research) */
+  .mode-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+  .mode-indicator.default { color: var(--ai); }
+  .mode-indicator.plan { color: var(--info); background: rgba(56,189,248,0.1); }
+  .mode-indicator.accept-edits { color: var(--warning); background: rgba(251,191,36,0.1); }
+  .mode-indicator.yolo { color: var(--error); background: rgba(239,68,68,0.1); }
+  .mode-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ---- Animations ---- */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .cursor-blink { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.2s var(--ease-out) both; }
+
+  /* ---- Visibility ---- */
+  .scene { display: none; }
+  .scene.visible { display: flex; flex-direction: column; height: 100%; }
+
+  /* ---- Measurement annotations ---- */
+  /* Toggle with Shift+S (see JS) */
+  .measurements { display: none; }
+  .show-measurements .measurements {
+    display: block;
+    position: absolute;
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #FF6B6B;
+    background: rgba(255,107,107,0.1);
+    padding: 1px 3px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Controls -->
+  <div class="controls">
+    <div class="scene-tabs" id="scene-tabs">
+      <button class="scene-tab active" data-scene="0">Terminal boot</button>
+      <button class="scene-tab" data-scene="1">Autocomplete</button>
+      <button class="scene-tab" data-scene="2">Command resolve</button>
+      <button class="scene-tab" data-scene="3">Editor + browser</button>
+      <button class="scene-tab" data-scene="4">Sub-agents</button>
+      <button class="scene-tab" data-scene="5">Tool approval</button>
+      <button class="scene-tab" data-scene="6">Diff staging</button>
+      <button class="scene-tab" data-scene="7">Chat + terminal</button>
+    </div>
+    <button class="theme-toggle" id="theme-toggle">Light mode</button>
+  </div>
+
+  <!-- IDE Frame -->
+  <div class="ide-frame" id="ide-frame">
+    <!-- Title bar -->
+    <div class="titlebar">
+      <div class="traffic-lights">
+        <div class="traffic-light" style="background:#EF4444"></div>
+        <div class="traffic-light" style="background:#FBBF24"></div>
+        <div class="traffic-light" style="background:#22C55E"></div>
+      </div>
+      <span class="nav-btn">&#9666;</span>
+      <span class="nav-btn">&#9656;</span>
+      <div class="workspace-pill">
+        <div class="workspace-dot"></div>
+        aether-labs / aether-app
+        <span class="workspace-caret">&#9662;</span>
+      </div>
+      <div class="titlebar-actions">
+        <span class="titlebar-action">&#8984;K</span>
+        <span class="titlebar-action">&#9681;</span>
+        <span class="titlebar-action">&#9881;</span>
+      </div>
+    </div>
+
+    <!-- Main area -->
+    <div class="main-area">
+      <div class="sidebar">
+        <div class="sidebar-icon active" id="sb-files" title="Files">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
+        </div>
+        <div class="sidebar-icon" title="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.35-4.35M11 3a8 8 0 100 16 8 8 0 000-16z"/></svg>
+        </div>
+        <div class="sidebar-icon" id="sb-terminal" title="Terminal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+        </div>
+        <div class="sidebar-icon" id="sb-git" title="Git">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a3 3 0 100-6 3 3 0 000 6zM6 9a3 3 0 100-6 3 3 0 000 6zM6 21V9a9 9 0 009 9"/></svg>
+        </div>
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-icon" title="Claude">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- Scene 0: Terminal boot -->
+        <div class="scene visible" id="scene-0">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="terminal-area">
+            <div class="term-line"><span class="prompt">~/aether-app $</span> <span class="t-white">claude</span></div>
+            <div style="margin:8px 0;color:var(--text-primary)">
+              <div>&#9581;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9584;</div>
+              <div>&#9474;  <span class="ai-mark">Claude Code</span> v1.0.8              &#9474;</div>
+              <div>&#9584;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9581;</div>
+            </div>
+            <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-white">Welcome! I can see this is an Electron + React</span></div>
+            <div class="term-line"><span class="t-white">&nbsp;&nbsp;project using Vite. What would you like to build?</span></div>
+            <div style="height:16px"></div>
+            <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-dim cursor-blink">&#9608;</span></div>
+          </div>
+          <div class="suggestions-bar">
+            <span class="suggestion-pill">npm run dev</span>
+            <span class="suggestion-pill">npm test</span>
+            <span class="suggestion-pill">git status</span>
+            <span class="suggestion-pill">claude -c</span>
+          </div>
+        </div>
+
+        <!-- Scene 1: Autocomplete -->
+        <div class="scene" id="scene-1">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="terminal-area">
+            <div class="term-line"><span class="prompt">~/aether-app $</span> <span class="t-white">claude --</span><span class="t-dim cursor-blink">&#9608;</span></div>
+            <div class="autocomplete-overlay fade-in">
+              <div class="autocomplete-group">Session</div>
+              <div class="autocomplete-item">
+                <span class="autocomplete-flag">-c, --continue</span>
+                <span class="autocomplete-desc">Resume most recent session</span>
+              </div>
+              <div class="autocomplete-item">
+                <span class="autocomplete-flag">-r, --resume &lt;id&gt;</span>
+                <span class="autocomplete-desc">Resume session by name</span>
+              </div>
+              <div class="autocomplete-group">Model</div>
+              <div class="autocomplete-item">
+                <span class="autocomplete-flag">--model &lt;model&gt;</span>
+                <span class="autocomplete-desc">Set model (opus, sonnet)</span>
+              </div>
+              <div class="autocomplete-item">
+                <span class="autocomplete-flag">--effort &lt;level&gt;</span>
+                <span class="autocomplete-desc">low / medium / high / max</span>
+              </div>
+              <div class="autocomplete-group">Permissions</div>
+              <div class="autocomplete-item selected">
+                <span class="autocomplete-flag">--dangerously-skip-permissions</span>
+                <span class="autocomplete-desc">Skip all prompts</span>
+              </div>
+              <div class="autocomplete-warning">&#9888; Use only in trusted environments. Claude will execute without confirmation.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: Command resolution -->
+        <div class="scene" id="scene-2">
+          <div class="tab-bar">
+            <div class="tab active">Terminal</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="terminal-area">
+            <div class="term-line"><span class="prompt">~/aether-app $</span> <span class="t-white">start dev server</span></div>
+            <div class="resolve-banner fade-in">
+              <div class="resolve-cmd">&#8594; <code>npm run dev</code></div>
+              <div class="resolve-source">Resolved from package.json &#8594; "dev": "vite"</div>
+              <div class="resolve-hint"><kbd>Enter</kbd> to run &middot; <kbd>Esc</kbd> to cancel &middot; <kbd>Tab</kbd> to edit</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="term-line"><span class="prompt">~/aether-app $</span> <span class="t-white">run tests</span></div>
+            <div class="resolve-banner fade-in">
+              <div class="resolve-cmd">&#8594; <code>npm run test</code></div>
+              <div class="resolve-source">Resolved from package.json &#8594; "test": "vitest"</div>
+              <div class="resolve-hint"><kbd>Enter</kbd> to run &middot; <kbd>Esc</kbd> to cancel</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="term-line"><span class="prompt">~/aether-app $</span> <span class="t-white">deploy</span></div>
+            <div class="resolve-banner warning fade-in">
+              <div class="resolve-cmd" style="color:var(--warning)">&#9888; No deploy script found</div>
+              <div class="resolve-source" style="color:var(--text-tertiary)">Suggestions:</div>
+              <div style="margin-top:2px"><code style="color:var(--accent-hover);font-family:'JetBrains Mono',monospace;font-size:12px">&#8594; vercel deploy</code></div>
+              <div style="margin-top:2px"><code style="color:var(--accent-hover);font-family:'JetBrains Mono',monospace;font-size:12px">&#8594; netlify deploy --prod</code></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 3: Editor + Browser -->
+        <div class="scene" id="scene-3">
+          <div class="tab-bar">
+            <div class="tab active"><span class="tab-icon" style="color:var(--info)">TS</span> App.tsx</div>
+            <div class="tab"><span class="tab-icon" style="color:var(--success)">&#9679;</span> preview</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div style="display:flex;flex:1;min-height:0">
+            <div class="editor-pane">
+              <div class="line-numbers" id="line-nums-3"></div>
+              <div class="editor-code" id="editor-code-3"></div>
+            </div>
+            <div class="browser-pane">
+              <div class="browser-bar">
+                <span class="browser-nav-btn">&#9668;</span>
+                <span class="browser-nav-btn">&#9658;</span>
+                <span class="browser-nav-btn">&#8635;</span>
+                <div class="browser-url">localhost:5173</div>
+              </div>
+              <div class="browser-content">
+                <div style="font-size:22px;font-weight:600;color:#111113;font-family:'Inter',sans-serif">Aether App</div>
+                <div style="padding:8px 24px;background:#4F46E5;color:#FFF;border-radius:8px;font-size:14px;font-weight:500;font-family:'Inter',sans-serif">Count: 0</div>
+                <div style="font-size:12px;color:#9D9DA6;font-family:'Inter',sans-serif">Live preview from Claude's output</div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-panel">
+            <div class="bottom-panel-tabs">
+              <div class="bottom-panel-tab active">Terminal</div>
+              <div class="bottom-panel-tab">Problems</div>
+              <div class="bottom-panel-tab">Output</div>
+            </div>
+            <div class="bottom-panel-content">
+              <div><span class="ai-mark">&#10217;</span> Created <span class="t-path">src/App.tsx</span> and <span class="t-path">src/ui/Button.tsx</span></div>
+              <div style="margin-top:2px"><span class="ai-mark">&#10217;</span> <span class="t-white">Dev server running at localhost:5173</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 4: Sub-agents -->
+        <div class="scene" id="scene-4">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab" style="color:var(--info)"><span class="tab-icon" style="color:var(--info)">&#9679;</span> Agent: reviewer</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div style="display:flex;flex:1;min-height:0">
+            <div class="terminal-area" style="flex:1">
+              <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-white">Building the auth module. I've spawned</span></div>
+              <div class="term-line"><span class="t-white">&nbsp;&nbsp;a code reviewer to check security while</span></div>
+              <div class="term-line"><span class="t-white">&nbsp;&nbsp;I continue building.</span></div>
+              <div style="height:12px"></div>
+              <div class="term-line"><span class="ai-mark">&#10217;</span> Created <span class="t-path">src/auth/oauth.ts</span></div>
+              <div class="term-line"><span class="ai-mark">&#10217;</span> Created <span class="t-path">src/auth/session.ts</span></div>
+              <div style="height:12px"></div>
+              <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-white">Adding PKCE flow now...</span><span class="t-dim cursor-blink">&#9608;</span></div>
+            </div>
+            <div class="agent-pane">
+              <div class="agent-header">
+                <div class="agent-dot" style="background:var(--info)"></div>
+                code-reviewer &middot; sonnet &middot; Read, Grep, Glob
+              </div>
+              <div class="term-line"><span style="color:var(--info)">&#10217;</span> <span class="t-white">Scanning src/auth/...</span></div>
+              <div style="height:8px"></div>
+              <div class="term-line"><span class="t-error">&#9679;</span> <span class="t-white">SQL injection risk</span></div>
+              <div class="term-line"><span class="t-dim">&nbsp;&nbsp;src/auth/query.ts:42</span></div>
+              <div class="term-line"><span class="t-dim">&nbsp;&nbsp;Direct string interpolation</span></div>
+              <div style="height:6px"></div>
+              <div class="term-line"><span class="t-warning">&#9679;</span> <span class="t-white">Missing CSRF validation</span></div>
+              <div class="term-line"><span class="t-dim">&nbsp;&nbsp;src/auth/middleware.ts:18</span></div>
+              <div style="height:6px"></div>
+              <div class="term-line"><span class="t-success">&#9679;</span> <span class="t-white">Token rotation looks good</span></div>
+              <div style="height:8px"></div>
+              <div class="term-line"><span style="color:var(--info)">&#10217;</span> <span class="t-dim">Scanned 4/12 files...</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 5: Tool Approval (NEW — research-informed) -->
+        <div class="scene" id="scene-5">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="terminal-area" style="overflow-y:auto;padding-bottom:40px">
+            <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-white">I'll create the auth middleware and update the config.</span></div>
+
+            <!-- Completed tool call — collapsed output with gradient mask -->
+            <div class="tool-call-card fade-in">
+              <div class="tool-call-header">
+                <svg class="tool-call-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
+                <span class="tool-call-name">Read</span>
+                <span class="tool-call-path">src/config/auth.ts</span>
+                <span class="tool-call-status" style="color:var(--success)">
+                  <span>&#10003;</span> 48 lines
+                </span>
+              </div>
+              <div class="tool-call-body">import { z } from 'zod'
+
+export const authConfig = z.object({
+  provider: z.enum(['clerk', 'auth0', 'custom']),
+  sessionStrategy: z.enum(['jwt', 'database']),
+  tokenExpiry: z.number().default(3600),
+  refreshWindow: z.number().default(300),
+  allowedOrigins: z.array(z.string()),
+  rateLimiting: z.object({
+    maxAttempts: z.number().default(5),
+    windowMs: z.number().default(900000),
+  }),
+})</div>
+              <div class="tool-expand" onclick="this.previousElementSibling.classList.toggle('expanded');this.textContent=this.textContent==='Show more'?'Show less':'Show more'">Show more</div>
+            </div>
+
+            <div class="term-line" style="margin-top:4px"><span class="ai-mark">&#10217;</span> <span class="t-white">I see the config structure. Let me create the middleware.</span></div>
+
+            <!-- Pending tool call — needs approval (inline permission UI) -->
+            <div class="tool-call-card fade-in" style="border-color:var(--accent)">
+              <div class="tool-call-header">
+                <svg class="tool-call-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>
+                <span class="tool-call-name">Write</span>
+                <span class="tool-call-path">src/middleware/auth.ts</span>
+                <span class="tool-call-status" style="color:var(--warning)">
+                  <span style="animation:pulse 1.2s ease-in-out infinite">&#9679;</span> pending
+                </span>
+              </div>
+              <div class="tool-call-body">import { NextRequest, NextResponse } from 'next/server'
+import { verifyToken } from '@/lib/auth'
+import { authConfig } from '@/config/auth'
+
+export async function authMiddleware(req: NextRequest) {
+  const token = req.headers.get('Authorization')?.replace('Bearer ', '')
+
+  if (!token) {
+    return NextResponse.json(
+      { error: 'Missing auth token' },
+      { status: 401 }
+    )
+  }</div>
+              <div class="tool-expand" onclick="this.previousElementSibling.classList.toggle('expanded');this.textContent=this.textContent==='Show more'?'Show less':'Show more'">Show more</div>
+            </div>
+
+            <!-- Inline permission request -->
+            <div class="permission-request fade-in">
+              <div class="permission-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Allow write to <code style="font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg-elevated);padding:1px 4px;border-radius:3px">src/middleware/auth.ts</code>?
+              </div>
+              <div class="permission-detail">+ new file: 42 lines of TypeScript</div>
+              <div class="permission-actions">
+                <button class="perm-btn perm-btn-approve">Allow</button>
+                <button class="perm-btn perm-btn-deny">Deny</button>
+                <button class="perm-btn perm-btn-always">Always allow writes</button>
+              </div>
+            </div>
+          </div>
+          <div class="suggestions-bar">
+            <span class="suggestion-pill" style="display:flex;align-items:center;gap:4px">
+              <span class="mode-dot" style="background:var(--ai);width:5px;height:5px;border-radius:50%"></span>
+              Mode: default
+            </span>
+            <span class="suggestion-pill">/compact</span>
+            <span class="suggestion-pill">Approve all edits</span>
+          </div>
+        </div>
+
+        <!-- Scene 6: Diff Staging (NEW — research-informed) -->
+        <div class="scene" id="scene-6">
+          <div class="tab-bar">
+            <div class="tab active"><span class="tab-icon" style="color:var(--warning)">M</span> auth.ts (diff)</div>
+            <div class="tab">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="diff-container" style="flex:1;overflow:hidden">
+            <div class="diff-file-header">
+              <span class="diff-file-path">src/config/auth.ts</span>
+              <span class="diff-file-badge modified">modified</span>
+              <span style="color:var(--text-tertiary);font-size:11px">+8 -2</span>
+              <div class="diff-actions">
+                <button class="diff-action-btn diff-accept">Accept</button>
+                <button class="diff-action-btn diff-reject">Reject</button>
+              </div>
+            </div>
+            <div class="diff-lines">
+              <div class="diff-line context"><span class="diff-line-num">1</span><span class="diff-line-content"><span style="color:var(--kw)">import</span> { z } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'zod'</span></span></div>
+              <div class="diff-line context"><span class="diff-line-num">2</span><span class="diff-line-content"></span></div>
+              <div class="diff-line context"><span class="diff-line-num">3</span><span class="diff-line-content"><span style="color:var(--kw)">export const</span> authConfig = z.object({</span></div>
+              <div class="diff-line context"><span class="diff-line-num">4</span><span class="diff-line-content">  provider: z.enum([<span style="color:var(--str)">'clerk'</span>, <span style="color:var(--str)">'auth0'</span>, <span style="color:var(--str)">'custom'</span>]),</span></div>
+              <div class="diff-line removed"><span class="diff-line-num">5</span><span class="diff-line-content">  sessionStrategy: z.enum([<span style="color:var(--str)">'jwt'</span>]),</span></div>
+              <div class="diff-line added"><span class="diff-line-num">5</span><span class="diff-line-content">  sessionStrategy: z.enum([<span style="color:var(--str)">'jwt'</span>, <span style="color:var(--str)">'database'</span>]),</span></div>
+              <div class="diff-line context"><span class="diff-line-num">6</span><span class="diff-line-content">  tokenExpiry: z.number().default(<span style="color:var(--num)">3600</span>),</span></div>
+              <div class="diff-line removed"><span class="diff-line-num">7</span><span class="diff-line-content">  refreshWindow: z.number().default(<span style="color:var(--num)">300</span>),</span></div>
+              <div class="diff-line added"><span class="diff-line-num">7</span><span class="diff-line-content">  refreshWindow: z.number().default(<span style="color:var(--num)">600</span>),</span></div>
+              <div class="diff-line context"><span class="diff-line-num">8</span><span class="diff-line-content">  allowedOrigins: z.array(z.string()),</span></div>
+              <div class="diff-collapse">&#183;&#183;&#183; 4 unchanged lines &#183;&#183;&#183;</div>
+              <div class="diff-line added"><span class="diff-line-num">13</span><span class="diff-line-content">  <span style="color:var(--cm)">// CSRF protection settings</span></span></div>
+              <div class="diff-line added"><span class="diff-line-num">14</span><span class="diff-line-content">  csrf: z.object({</span></div>
+              <div class="diff-line added"><span class="diff-line-num">15</span><span class="diff-line-content">    enabled: z.boolean().default(<span style="color:var(--kw)">true</span>),</span></div>
+              <div class="diff-line added"><span class="diff-line-num">16</span><span class="diff-line-content">    tokenHeader: z.string().default(<span style="color:var(--str)">'X-CSRF-Token'</span>),</span></div>
+              <div class="diff-line added"><span class="diff-line-num">17</span><span class="diff-line-content">    excludePaths: z.array(z.string()).default([]),</span></div>
+              <div class="diff-line added"><span class="diff-line-num">18</span><span class="diff-line-content">  }).default({}),</span></div>
+              <div class="diff-line context"><span class="diff-line-num">19</span><span class="diff-line-content">})</span></div>
+            </div>
+
+            <!-- Second file -->
+            <div class="diff-file-header" style="margin-top:4px">
+              <span class="diff-file-path">src/middleware/auth.ts</span>
+              <span class="diff-file-badge added">new file</span>
+              <span style="color:var(--text-tertiary);font-size:11px">+42</span>
+              <div class="diff-actions">
+                <button class="diff-action-btn diff-accept">Accept</button>
+                <button class="diff-action-btn diff-reject">Reject</button>
+              </div>
+            </div>
+            <div class="diff-lines">
+              <div class="diff-line added"><span class="diff-line-num">1</span><span class="diff-line-content"><span style="color:var(--kw)">import</span> { NextRequest, NextResponse } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'next/server'</span></span></div>
+              <div class="diff-line added"><span class="diff-line-num">2</span><span class="diff-line-content"><span style="color:var(--kw)">import</span> { verifyToken } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'@/lib/auth'</span></span></div>
+              <div class="diff-line added"><span class="diff-line-num">3</span><span class="diff-line-content"><span style="color:var(--kw)">import</span> { authConfig } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'@/config/auth'</span></span></div>
+              <div class="diff-line added"><span class="diff-line-num">4</span><span class="diff-line-content"></span></div>
+              <div class="diff-line added"><span class="diff-line-num">5</span><span class="diff-line-content"><span style="color:var(--kw)">export async function</span> <span style="color:var(--fn)">authMiddleware</span>(req: NextRequest) {</span></div>
+              <div class="diff-collapse">&#183;&#183;&#183; +37 more lines &#183;&#183;&#183;</div>
+            </div>
+          </div>
+          <!-- Summary bar at bottom -->
+          <div class="suggestions-bar" style="justify-content:space-between">
+            <span style="font-size:11px;color:var(--text-secondary)">Claude modified 2 files &middot; <span style="color:var(--success)">+50</span> <span style="color:var(--error)">-2</span></span>
+            <span style="display:flex;gap:6px">
+              <span class="suggestion-pill" style="color:var(--success);border-color:rgba(34,197,94,0.3)">Accept all</span>
+              <span class="suggestion-pill" style="color:var(--error);border-color:rgba(239,68,68,0.3)">Reject all</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Scene 7: Chat + Terminal split (NEW — research-informed) -->
+        <div class="scene" id="scene-7">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="chat-terminal-split">
+            <!-- Chat panel on left -->
+            <div class="chat-pane">
+              <div class="chat-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ai)" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Claude
+                <span class="chat-header-model">opus &middot; 1M</span>
+                <span class="mode-indicator plan" style="margin-left:auto">
+                  <span class="mode-dot"></span>
+                  plan
+                </span>
+              </div>
+              <div class="chat-messages">
+                <div class="chat-message">
+                  <div class="chat-user-msg">Add CSRF protection to the auth middleware</div>
+                </div>
+                <div class="chat-message">
+                  <div class="chat-assistant-msg">
+                    <p>I'll add CSRF protection. Here's my plan:</p>
+                    <p>1. Add CSRF config to <code>authConfig</code> schema</p>
+                    <p>2. Create token generation in <code>session.ts</code></p>
+                    <p>3. Add validation middleware that checks <code>X-CSRF-Token</code> header</p>
+                    <p>4. Skip CSRF for safe methods (GET, HEAD, OPTIONS)</p>
+                  </div>
+                </div>
+                <div class="chat-message">
+                  <div class="chat-user-msg">Looks good, go ahead</div>
+                </div>
+                <div class="chat-message">
+                  <div class="chat-assistant-msg">
+                    <p>Working on it. I've updated the config and created the middleware.</p>
+
+                    <!-- Inline tool call in chat -->
+                    <div class="tool-call-card" style="margin:6px 0">
+                      <div class="tool-call-header" style="padding:6px 10px">
+                        <svg class="tool-call-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>
+                        <span class="tool-call-name" style="font-size:11px">Edit</span>
+                        <span class="tool-call-path" style="font-size:10px">src/config/auth.ts</span>
+                        <span class="tool-call-status" style="color:var(--success);font-size:10px">&#10003;</span>
+                      </div>
+                    </div>
+                    <div class="tool-call-card" style="margin:6px 0">
+                      <div class="tool-call-header" style="padding:6px 10px">
+                        <svg class="tool-call-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
+                        <span class="tool-call-name" style="font-size:11px">Write</span>
+                        <span class="tool-call-path" style="font-size:10px">src/middleware/csrf.ts</span>
+                        <span class="tool-call-status" style="color:var(--warning);font-size:10px;animation:pulse 1.2s ease-in-out infinite">&#9679;</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chat-gradient"></div>
+              </div>
+              <!-- Floating input -->
+              <div class="chat-input-container">
+                <input class="chat-input" placeholder="Ask Claude..." />
+                <div class="chat-input-hint">
+                  <span>@ to mention &middot; / for commands</span>
+                  <span>&#8984;Enter to send</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Terminal on right -->
+            <div class="terminal-area" style="flex:1;border-left:1px solid var(--border-subtle)">
+              <div class="term-line"><span class="ai-mark">&#10217;</span> <span class="t-white">Updating auth config with CSRF settings...</span></div>
+              <div style="height:4px"></div>
+              <div class="term-line"><span class="ai-mark">&#10217;</span> Edited <span class="t-path">src/config/auth.ts</span> <span style="color:var(--success)">+8</span> <span style="color:var(--error)">-2</span></div>
+              <div class="term-line"><span class="ai-mark">&#10217;</span> Creating <span class="t-path">src/middleware/csrf.ts</span><span class="t-dim cursor-blink">&#9608;</span></div>
+              <div style="height:16px"></div>
+              <div style="border-top:1px solid var(--border-subtle);padding-top:8px;margin-top:8px">
+                <div class="term-line" style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text-ghost)">
+                  Claude &middot; opus &middot; 32.1k tokens &middot; $0.28 &middot; 14s elapsed
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="statusbar" id="statusbar">
+      <span style="color:var(--ai)">&#9889; Claude: ready</span>
+      <span style="color:var(--text-primary)">&#9095; main</span>
+      <span class="statusbar-right">
+        <span>TypeScript + React</span>
+        <span>Node 20.11</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scene switching
+  const tabs = document.querySelectorAll('.scene-tab');
+  const scenes = document.querySelectorAll('.scene');
+  const statusbar = document.getElementById('statusbar');
+
+  const statusTexts = {
+    0: `<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="statusbar-right"><span>TypeScript + React</span><span>Node 20.11</span></span>`,
+    1: `<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="statusbar-right"><span>TypeScript + React</span><span>Node 20.11</span></span>`,
+    2: `<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="statusbar-right"><span>TypeScript + React</span><span>Node 20.11</span></span>`,
+    3: `<span style="color:var(--ai)">&#9889; Claude: active</span><span style="color:var(--text-primary)">&#9095; main</span><span class="statusbar-right"><span>TypeScript + React</span><span>Tokens: 12.4k &middot; $0.11</span></span>`,
+    4: `<span style="color:var(--ai)">&#9889; Claude: active</span><span style="color:var(--text-primary)">&#9095; feat/auth</span><span style="color:var(--info)">&#128309; Reviewer: scanning</span><span class="statusbar-right"><span>TypeScript + React</span><span>Tokens: 28.4k &middot; $0.24</span></span>`,
+    5: `<span style="color:var(--warning)">&#9889; Claude: awaiting approval</span><span style="color:var(--text-primary)">&#9095; feat/auth</span><span class="statusbar-right"><span>Mode: default</span><span>Tokens: 18.2k &middot; $0.16</span></span>`,
+    6: `<span style="color:var(--ai)">&#9889; Claude: done</span><span style="color:var(--text-primary)">&#9095; feat/csrf</span><span style="color:var(--success)">+50</span> <span style="color:var(--error)">-2</span><span class="statusbar-right"><span>2 files changed</span><span>Tokens: 32.1k &middot; $0.28</span></span>`,
+    7: `<span style="color:var(--ai)">&#9889; Claude: writing</span><span style="color:var(--text-primary)">&#9095; feat/csrf</span><span style="color:var(--info)">plan mode</span><span class="statusbar-right"><span>opus &middot; 1M ctx</span><span>32.1k tokens &middot; $0.28</span></span>`,
+  };
+
+  function setScene(idx) {
+    tabs.forEach(t => t.classList.remove('active'));
+    scenes.forEach(s => s.classList.remove('visible'));
+    tabs[idx].classList.add('active');
+    scenes[idx].classList.add('visible');
+    statusbar.innerHTML = statusTexts[idx] || statusTexts[0];
+
+    // Update sidebar active state
+    document.querySelectorAll('.sidebar-icon').forEach(i => i.classList.remove('active'));
+    if (idx === 3 || idx === 6) {
+      document.getElementById('sb-files').classList.add('active');
+    } else if (idx === 5 || idx === 7) {
+      document.getElementById('sb-terminal').classList.add('active');
+    } else if (idx === 6) {
+      document.getElementById('sb-git').classList.add('active');
+    } else {
+      document.getElementById('sb-terminal').classList.add('active');
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => setScene(i));
+  });
+
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-toggle');
+  const ideFrame = document.getElementById('ide-frame');
+  let isDark = true;
+
+  themeBtn.addEventListener('click', () => {
+    isDark = !isDark;
+    if (isDark) {
+      document.getElementById('app').classList.remove('light');
+      document.body.classList.remove('light-body');
+      themeBtn.textContent = 'Light mode';
+    } else {
+      document.getElementById('app').classList.add('light');
+      document.body.classList.add('light-body');
+      themeBtn.textContent = 'Dark mode';
+    }
+  });
+
+  // Populate editor code (Scene 3)
+  const codeLines = [
+    [{c:'kw',t:'import'},{c:'',t:' { '},{c:'',t:'useState'},{c:'',t:' } '},{c:'kw',t:'from'},{c:'str',t:" 'react'"}],
+    [{c:'kw',t:'import'},{c:'',t:' { '},{c:'',t:'Button'},{c:'',t:' } '},{c:'kw',t:'from'},{c:'str',t:" './ui/Button'"}],
+    [],
+    [{c:'kw',t:'export default function'},{c:'fn',t:' App'},{c:'cm',t:'() {'}],
+    [{c:'',t:'  '},{c:'kw',t:'const'},{c:'',t:' [count, setCount] = '},{c:'fn',t:'useState'},{c:'cm',t:'('},{c:'num',t:'0'},{c:'cm',t:')'}],
+    [],
+    [{c:'',t:'  '},{c:'kw',t:'return'},{c:'cm',t:' ('}],
+    [{c:'',t:'    <'},{c:'fn',t:'div'},{c:'',t:' className='},{c:'str',t:'"container"'},{c:'cm',t:'>'}],
+    [{c:'',t:'      <'},{c:'fn',t:'h1'},{c:'cm',t:'>'},{c:'',t:'Aether App'},{c:'cm',t:'</'},{c:'fn',t:'h1'},{c:'cm',t:'>'}],
+    [{c:'',t:'      <'},{c:'tp',t:'Button'},{c:'',t:' onClick='},{c:'cm',t:'{() => '},{c:'fn',t:'setCount'},{c:'cm',t:'(c => c + '},{c:'num',t:'1'},{c:'cm',t:')}>'}],
+    [{c:'',t:'        Count: '},{c:'cm',t:'{count}'}],
+  ];
+
+  const lineNums = document.getElementById('line-nums-3');
+  const editorCode = document.getElementById('editor-code-3');
+  codeLines.forEach((tokens, i) => {
+    const numDiv = document.createElement('div');
+    numDiv.className = 'line-num';
+    numDiv.textContent = i + 1;
+    lineNums.appendChild(numDiv);
+
+    const lineDiv = document.createElement('div');
+    lineDiv.className = 'code-line';
+    tokens.forEach(tok => {
+      const span = document.createElement('span');
+      span.style.color = tok.c ? `var(--${tok.c})` : 'var(--text-primary)';
+      span.textContent = tok.t;
+      lineDiv.appendChild(span);
+    });
+    editorCode.appendChild(lineDiv);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Number keys 1-8 for scenes
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 8 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const target = e.target;
+      if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+        setScene(num - 1);
+      }
+    }
+    // Arrow keys for prev/next scene
+    if (e.key === 'ArrowRight' && !e.ctrlKey && !e.metaKey) {
+      const target = e.target;
+      if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+        const current = [...tabs].findIndex(t => t.classList.contains('active'));
+        if (current < tabs.length - 1) setScene(current + 1);
+      }
+    }
+    if (e.key === 'ArrowLeft' && !e.ctrlKey && !e.metaKey) {
+      const target = e.target;
+      if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+        const current = [...tabs].findIndex(t => t.classList.contains('active'));
+        if (current > 0) setScene(current - 1);
+      }
+    }
+  });
+</script>
+</body>
+</html>

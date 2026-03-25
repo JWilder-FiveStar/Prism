@@ -1,0 +1,223 @@
+/* Prism IDE — Global Styles
+ * All design tokens from design-tokens.md
+ * F-100: Inter 13px, -0.01em, antialiased
+ * F-120–F-141: Color system
+ * F-160–F-167: Motion system
+ * F-164: prefers-reduced-motion
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+/* ============================================================
+ * CSS Custom Properties — Dark Mode (Default)
+ * F-211: Dark mode is the default
+ * ============================================================ */
+:root {
+  /* Surfaces — F-120 through F-122 */
+  --bg-base: #09090B;       /* F-120: App background, deepest layer */
+  --bg-surface: #111113;    /* F-121: Panel backgrounds, sidebars, tab bar */
+  --bg-elevated: #18181B;   /* F-122: Cards, dropdowns, tooltips, autocomplete */
+  --bg-hover: #1F1F23;      /* Hover state for list items, buttons */
+  --bg-active: #27272A;     /* Active/selected state, pressed buttons */
+  --bg-input: #0F0F12;      /* Input fields, search bars, terminal bg */
+
+  /* Borders — F-128 */
+  --border-subtle: rgba(255,255,255,0.06);   /* Panel dividers, inactive borders */
+  --border-default: rgba(255,255,255,0.10);  /* Card borders, input borders */
+  --border-strong: rgba(255,255,255,0.16);   /* Hover borders, focus rings */
+
+  /* Text — F-123 through F-126 */
+  --text-primary: #FAFAFA;   /* F-123: Headings, primary content, active tabs */
+  --text-secondary: #A1A1AA; /* F-124: Labels, descriptions, terminal output */
+  --text-tertiary: #63636E;  /* F-125: Placeholders, disabled text, hints */
+  --text-ghost: #3F3F46;     /* F-126: Line numbers, decorative text */
+
+  /* Accent — F-127 */
+  --accent: #6366F1;                  /* Active tabs, primary buttons, links */
+  --accent-hover: #818CF8;            /* Hovered accent elements */
+  --accent-muted: rgba(99,102,241,0.12);  /* Selected item backgrounds, badges */
+  --accent-subtle: rgba(99,102,241,0.06); /* Very faint accent wash */
+
+  /* Semantic — F-129 */
+  --success: #22C55E;   /* Git added, success states */
+  --warning: #FBBF24;   /* Git modified, warnings */
+  --error: #EF4444;     /* Git deleted, errors, conflicts */
+  --info: #38BDF8;       /* Informational, links in terminal */
+  --ai: #A78BFA;         /* Claude activity, AI-generated badges */
+  --ai-indicator: #A78BFA; /* F-129: Alias matching design-tokens.md naming */
+
+  /* Syntax — Dark — F-150 through F-156 */
+  --syntax-keyword: #A5B4FC;
+  --syntax-string: #34D399;
+  --syntax-function: #7DD3FC;
+  --syntax-number: #FCD34D;
+  --syntax-type: #C4B5FD;
+  --syntax-comment: #4B5563;
+  --syntax-punctuation: #63636E;
+
+  /* Sub-agent pane — F-140 */
+  --bg-subagent: #0D0D10;
+
+  /* Typography scale */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --font-size-ui: 13px;
+  --font-size-editor: 14px;
+  --font-size-terminal: 13px;
+  --font-size-status: 11px;
+  --font-size-panel-header: 12px;
+
+  /* Spacing */
+  --sidebar-collapsed: 48px;
+  --sidebar-expanded: 240px;
+  --titlebar-height: 32px; /* Win/Linux — macOS overridden to 40px */
+  --tabbar-height: 34px;
+  --statusbar-height: 24px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Motion — F-160, F-161, F-166 */
+  --duration-hover: 120ms;
+  --duration-panel: 200ms;
+  --easing-out: ease-out;
+  --easing-in: ease-in;
+}
+
+/* ============================================================
+ * Light Mode Overrides — F-130
+ * Applied via .light class on documentElement
+ * ============================================================ */
+.light {
+  /* Surfaces */
+  --bg-base: #FFFFFF;
+  --bg-surface: #F8F8FA;
+  --bg-elevated: #F0F0F3;
+  --bg-hover: #EBEBEF;
+  --bg-active: #E4E4E8;
+  --bg-input: #FFFFFF;
+
+  /* Borders */
+  --border-subtle: rgba(0,0,0,0.06);
+  --border-default: rgba(0,0,0,0.10);
+  --border-strong: rgba(0,0,0,0.18);
+
+  /* Text */
+  --text-primary: #111113;
+  --text-secondary: #63636E;
+  --text-tertiary: #9D9DA6;
+  --text-ghost: #C8C8CE;
+
+  /* Accent */
+  --accent: #4F46E5;
+  --accent-hover: #6366F1;
+  --accent-muted: rgba(79,70,229,0.08);
+  --accent-subtle: rgba(79,70,229,0.04);
+
+  /* Semantic */
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+  --info: #2563EB;
+  --ai: #7C3AED;
+  --ai-indicator: #7C3AED; /* F-129: Alias matching design-tokens.md naming */
+
+  /* Syntax — Light — F-150 through F-156 */
+  --syntax-keyword: #4338CA;
+  --syntax-string: #059669;
+  --syntax-function: #2563EB;
+  --syntax-number: #B45309;
+  --syntax-type: #7C3AED;
+  --syntax-comment: #9CA3AF;
+  --syntax-punctuation: #9D9DA6;
+
+  /* Sub-agent pane — F-140 */
+  --bg-subagent: #F5F5F8;
+}
+
+/* ============================================================
+ * Base Styles
+ * ============================================================ */
+
+/* F-100: UI font is Inter at 13px, 400 weight, -0.01em letter-spacing */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--font-size-ui);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* F-011: IDE frame has 10px border-radius with overflow:hidden and 1px border */
+/* Applied to the root app container via App.tsx */
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* ============================================================
+ * Motion — F-164: prefers-reduced-motion
+ * All animations wrapped in no-preference check
+ * ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  /* F-160: Hover transitions */
+  .transition-hover {
+    transition: background-color var(--duration-hover) var(--easing-out),
+                border-color var(--duration-hover) var(--easing-out),
+                color var(--duration-hover) var(--easing-out);
+  }
+
+  /* F-161: Panel transitions */
+  .transition-panel {
+    transition: all var(--duration-panel) var(--easing-out);
+  }
+
+  /* F-163: Cursor blink animation */
+  @keyframes cursor-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .animate-cursor-blink {
+    animation: cursor-blink 1.2s ease-in-out infinite;
+  }
+}
+
+/* Selection styling */
+::selection {
+  background: var(--accent-muted);
+  color: var(--text-primary);
+}

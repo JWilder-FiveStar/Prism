@@ -1,0 +1,1 @@
+export { SuggestionsBar } from './SuggestionsBar'

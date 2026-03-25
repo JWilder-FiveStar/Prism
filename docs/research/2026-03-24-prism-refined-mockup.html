@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prism IDE — Refined Mockup (Pixel-Perfect Reference)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ============================================================
+     DESIGN TOKENS (from design-tokens.md + fidelity spec)
+     F-120 through F-156
+     ============================================================ */
+  :root {
+    /* F-120: Dark mode base */
+    --bg-base: #09090B;
+    /* F-121 */
+    --bg-surface: #111113;
+    /* F-122 */
+    --bg-elevated: #18181B;
+    --bg-hover: #1F1F23;
+    --bg-active: #27272A;
+    --bg-input: #0F0F12;
+    /* F-128: Borders */
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-default: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.16);
+    /* F-123 through F-126: Text */
+    --text-primary: #FAFAFA;
+    --text-secondary: #A1A1AA;
+    --text-tertiary: #63636E;
+    --text-ghost: #3F3F46;
+    /* F-127: Accent */
+    --accent: #6366F1;
+    --accent-hover: #818CF8;
+    --accent-muted: rgba(99,102,241,0.12);
+    --accent-subtle: rgba(99,102,241,0.06);
+    /* F-129: Semantic */
+    --success: #22C55E;
+    --warning: #FBBF24;
+    --error: #EF4444;
+    --info: #38BDF8;
+    --ai: #A78BFA;
+    /* F-150 through F-156: Syntax */
+    --kw: #A5B4FC;
+    --str: #34D399;
+    --fn: #7DD3FC;
+    --num: #FCD34D;
+    --tp: #C4B5FD;
+    --cm: #4B5563;
+    --op: #A1A1AA;
+    --punc: #63636E;
+    /* Motion (F-160, F-161, F-166) */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --dur-fast: 120ms;
+    --dur-normal: 200ms;
+  }
+
+  /* F-130: Light mode tokens */
+  .light {
+    --bg-base: #FFFFFF;
+    --bg-surface: #F8F8FA;
+    --bg-elevated: #F0F0F3;
+    --bg-hover: #EBEBEF;
+    --bg-active: #E4E4E8;
+    --bg-input: #FFFFFF;
+    --border-subtle: rgba(0,0,0,0.06);
+    --border-default: rgba(0,0,0,0.10);
+    --border-strong: rgba(0,0,0,0.18);
+    --text-primary: #111113;
+    --text-secondary: #63636E;
+    --text-tertiary: #9D9DA6;
+    --text-ghost: #C8C8CE;
+    --accent: #4F46E5;
+    --accent-hover: #6366F1;
+    --accent-muted: rgba(79,70,229,0.08);
+    --accent-subtle: rgba(79,70,229,0.04);
+    --success: #16A34A;
+    --warning: #D97706;
+    --error: #DC2626;
+    --info: #2563EB;
+    --ai: #7C3AED;
+    --kw: #4338CA;
+    --str: #059669;
+    --fn: #2563EB;
+    --num: #B45309;
+    --tp: #7C3AED;
+    --cm: #9CA3AF;
+    --op: #63636E;
+    --punc: #9D9DA6;
+  }
+
+  body {
+    /* F-100: UI font */
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    background: #0A0A0C;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 24px;
+    line-height: 1.4;
+  }
+  body.light-body { background: #E8E8EC; }
+
+  /* ============================================================
+     CONTROLS (not part of IDE — mockup navigation only)
+     ============================================================ */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .scene-tabs {
+    display: flex;
+    background: var(--bg-elevated);
+    border-radius: 8px; /* F-030 radius */
+    border: 1px solid var(--border-default);
+    overflow: hidden;
+  }
+  .scene-tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-right: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    font-family: inherit;
+    letter-spacing: inherit;
+    /* F-160: hover transitions */
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .scene-tab:last-child { border-right: none; }
+  .scene-tab:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .scene-tab.active { color: var(--text-primary); background: var(--accent-muted); font-weight: 500; }
+  .ctrl-right { margin-left: auto; display: flex; gap: 8px; }
+  .ctrl-btn {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .ctrl-btn:hover { background: var(--bg-hover); }
+  .ctrl-btn.active-overlay { background: var(--accent-muted); color: var(--accent-hover); border-color: var(--accent); }
+
+  /* ============================================================
+     IDE FRAME
+     F-011: 10px border-radius, overflow hidden, 1px border
+     ============================================================ */
+  .ide-frame {
+    background: var(--bg-base);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  /* ============================================================
+     TITLE BAR
+     F-001: 38px (mockup height — Win/Linux 32px spec but mockup uses macOS style)
+     F-009: traffic lights, nav, workspace pill, actions
+     ============================================================ */
+  .titlebar {
+    height: 38px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+    user-select: none;
+    -webkit-app-region: drag;
+  }
+  .traffic-lights { display: flex; gap: 6px; margin-right: 8px; }
+  .traffic-light { width: 10px; height: 10px; border-radius: 50%; }
+  .nav-btn {
+    color: var(--text-tertiary);
+    font-size: 13px;
+    padding: 2px 6px;
+    cursor: pointer;
+    -webkit-app-region: no-drag;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .nav-btn:hover { color: var(--text-secondary); }
+  /* F-010: Workspace pill */
+  .workspace-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-app-region: no-drag;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .workspace-pill:hover { border-color: var(--border-strong); }
+  .workspace-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .workspace-caret { color: var(--text-ghost); font-size: 10px; }
+  .titlebar-actions { margin-left: auto; display: flex; gap: 4px; -webkit-app-region: no-drag; }
+  .titlebar-action {
+    color: var(--text-tertiary);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .titlebar-action:hover { background: var(--bg-hover); color: var(--text-secondary); }
+
+  /* ============================================================
+     MAIN AREA
+     ============================================================ */
+  .main-area { display: flex; height: 480px; }
+
+  /* ============================================================
+     SIDEBAR
+     F-002: 48px collapsed
+     F-003: flex column, center, 8px padding, 2px gap
+     F-004: 36x36 icons, 6px radius
+     F-005: 2px accent indicator, 8px inset
+     ============================================================ */
+  .sidebar {
+    width: 48px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .sb-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    color: var(--text-tertiary);
+    position: relative;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  }
+  .sb-icon:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .sb-icon.active { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+  .light .sb-icon.active { background: rgba(0,0,0,0.06); }
+  .sb-icon.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--accent);
+    border-radius: 0 2px 2px 0;
+  }
+  .sb-spacer { flex: 1; }
+  .sb-icon svg { width: 18px; height: 18px; }
+
+  /* ============================================================
+     CONTENT AREA
+     F-008: flex column, fills remaining
+     ============================================================ */
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+  /* ============================================================
+     TAB BAR
+     F-006: 34px height, 4px horizontal padding
+     F-103: 13px, 400/500 weight
+     ============================================================ */
+  .tab-bar {
+    height: 34px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text-secondary); }
+  .tab.active { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 500; }
+  .tab-icon { font-size: 11px; }
+  .tab-add {
+    color: var(--text-ghost);
+    padding: 0 10px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .tab-add:hover { color: var(--text-tertiary); }
+
+  /* ============================================================
+     STATUS BAR
+     F-007: 24px height, 12px padding, 12px gap
+     F-104: 11px, --text-tertiary
+     ============================================================ */
+  .statusbar {
+    height: 24px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .sb-right { margin-left: auto; display: flex; gap: 12px; }
+
+  /* ============================================================
+     TERMINAL AREA
+     F-020: 12px top, 16px horizontal padding
+     F-021: 2px margin, 20px line-height
+     F-101: JetBrains Mono 13px
+     ============================================================ */
+  .term {
+    flex: 1;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-secondary);
+    overflow: hidden;
+    position: relative;
+  }
+  .tl { margin: 2px 0; line-height: 20px; }
+  /* F-131 */ .pr { color: var(--accent); }
+  /* F-132 */ .am { color: var(--ai); }
+  .tw { color: var(--text-primary); }
+  .td { color: var(--text-ghost); }
+  /* F-133 */ .tp { color: var(--info); text-decoration: underline; text-decoration-color: rgba(56,189,248,0.27); }
+  .ts { color: var(--success); }
+  .twr { color: var(--warning); }
+  .te { color: var(--error); }
+
+  /* ============================================================
+     SUGGESTIONS BAR
+     F-022: surface bg, 1px top border subtle, 6px 12px padding, 6px gap, wrap
+     F-023: pills 4px 10px padding, 4px radius, 1px border subtle
+     ============================================================ */
+  .suggestions {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px 12px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .pill:hover { border-color: var(--border-default); background: var(--bg-hover); color: var(--text-primary); }
+
+  /* ============================================================
+     AUTOCOMPLETE OVERLAY
+     F-030: elevated bg, 1px default border, 8px radius, 8px v-padding, 420px max
+     F-031: 28px left indent, 8px below cursor
+     F-032: box-shadow
+     F-033: items 4px 12px, 12px gap
+     F-034: group headers 6px 12px 2px
+     F-105: groups 10px 500 uppercase 0.04em ghost
+     F-106: flags mono 12px accent-hover 200px min
+     F-107: desc 12px tertiary / secondary selected
+     F-134: selected item accent-muted bg, primary text
+     ============================================================ */
+  .ac-overlay {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 8px 0;
+    margin: 8px 0 8px 28px;
+    max-width: 420px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .ac-group {
+    padding: 6px 12px 2px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-ghost);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ac-item {
+    padding: 4px 12px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .ac-item:hover { background: var(--bg-hover); }
+  .ac-item.sel { color: var(--text-primary); background: var(--accent-muted); }
+  .ac-flag {
+    color: var(--accent-hover);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    min-width: 200px;
+  }
+  .ac-desc { color: var(--text-tertiary); font-size: 12px; }
+  .ac-item.sel .ac-desc { color: var(--text-secondary); }
+  .ac-warn {
+    padding: 6px 12px 4px;
+    font-size: 11px;
+    color: var(--warning);
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 4px;
+  }
+
+  /* ============================================================
+     COMMAND RESOLUTION BANNER
+     F-040: surface bg, 1px accent 0.2 border, 8px radius, 10px 14px pad, 380px max
+     F-041: warning variant
+     F-042: kbd elements
+     ============================================================ */
+  .resolve {
+    background: var(--bg-surface);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 8px 0 8px 28px;
+    max-width: 380px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  .resolve.warn { border-color: rgba(251,191,36,0.2); }
+  .resolve-cmd { color: var(--text-secondary); }
+  .resolve-cmd code { color: var(--accent-hover); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+  .resolve-src { color: var(--text-ghost); font-size: 11px; margin-top: 4px; }
+  .resolve-hint { color: var(--text-ghost); font-size: 11px; margin-top: 6px; }
+  .resolve-hint kbd {
+    display: inline-block;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+  }
+
+  /* ============================================================
+     EDITOR PANE
+     F-050: line nums 44px, right-aligned, 10px right padding
+     F-051: code 8px top/bottom, 8px left
+     F-101: JetBrains Mono 13px editor
+     ============================================================ */
+  .editor-pane { flex: 1; display: flex; min-width: 0; overflow: hidden; }
+  .line-nums { width: 44px; padding: 8px 0; text-align: right; flex-shrink: 0; }
+  .ln {
+    padding: 0 10px 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-ghost);
+    line-height: 20px;
+  }
+  .editor-code {
+    flex: 1;
+    padding: 8px 0 8px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .cl { line-height: 20px; white-space: nowrap; min-height: 20px; }
+
+  /* ============================================================
+     BROWSER PANE
+     F-052: ~42% width, 1px left border subtle
+     F-053: 32px bar, 4px radius url, 3px 8px pad, 11px mono
+     ============================================================ */
+  .browser-pane {
+    width: 42%;
+    border-left: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .browser-bar {
+    height: 32px;
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .browser-nav { color: var(--text-ghost); font-size: 11px; padding: 2px 4px; cursor: pointer; }
+  .browser-nav:hover { color: var(--text-tertiary); }
+  .browser-url {
+    flex: 1;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+  .browser-content {
+    flex: 1;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  /* ============================================================
+     BOTTOM PANEL
+     F-054: 28px tabs, 11px uppercase, 0.02em
+     ============================================================ */
+  .bottom-panel { border-top: 1px solid var(--border-subtle); background: var(--bg-base); flex-shrink: 0; }
+  .bp-tabs {
+    height: 28px;
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 12px;
+  }
+  .bp-tab {
+    /* F-102: panel header typography */
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .bp-tab:hover { color: var(--text-secondary); }
+  .bp-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+  .bp-content {
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 18px;
+  }
+
+  /* ============================================================
+     SUB-AGENT PANE
+     F-060: 2px left border --info
+     F-061: dark #0D0D10, light #F5F5F8
+     F-062: header 11px 500 0.02em --info, 8px mb, 6px dot
+     ============================================================ */
+  .agent-pane {
+    flex: 1;
+    border-left: 2px solid var(--info);
+    background: #0D0D10;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    overflow: hidden;
+  }
+  .light .agent-pane { background: #F5F5F8; }
+  .agent-hdr {
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--info);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .agent-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ============================================================
+     TOOL CALL CARD (Research-informed)
+     F-070: 1px default border, 5px radius
+     F-071: header 8px 12px, surface bg
+     F-072: body max-height 80px, mask gradient, mono 11px, 8px 12px pad
+     F-073: expand 4px 12px, 11px, 1px top border subtle
+     F-074: pending card accent border
+     F-108: name bold 12px
+     F-109: path mono 11px info
+     F-110: body mono 11px secondary, pre-wrap, break-word, 18px lh
+     ============================================================ */
+  .tc-card {
+    margin: 8px 0;
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .tc-card.pending { border-color: var(--accent); }
+  .tc-hdr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .tc-hdr:hover { background: var(--bg-hover); }
+  .tc-icon { width: 16px; height: 16px; color: var(--ai); flex-shrink: 0; }
+  .tc-name { font-weight: 700; font-size: 12px; color: var(--text-primary); }
+  .tc-path { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--info); }
+  .tc-status { margin-left: auto; font-size: 11px; display: flex; align-items: center; gap: 4px; }
+  .tc-body {
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    max-height: 80px;
+    overflow: hidden;
+    background: var(--bg-base);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 18px;
+    -webkit-mask-image: linear-gradient(to bottom, black 50px, transparent 80px);
+    mask-image: linear-gradient(to bottom, black 50px, transparent 80px);
+  }
+  .tc-body.expanded { max-height: none; -webkit-mask-image: none; mask-image: none; }
+  .tc-expand {
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    background: var(--bg-base);
+    border-top: 1px solid var(--border-subtle);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .tc-expand:hover { color: var(--text-secondary); }
+
+  /* ============================================================
+     PERMISSION REQUEST (Research-informed)
+     F-075: 8px radius, 8px pad, 1px border, surface bg
+     F-076: buttons full-width, 4px radius, 6px 8px pad, 6px gap
+     F-111: title 12px 500 primary
+     F-137: approve accent bg white text
+     F-138: deny transparent bg, inset box-shadow
+     ============================================================ */
+  .perm {
+    margin: 8px 0;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 8px;
+    background: var(--bg-surface);
+  }
+  .perm-title {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .perm-title code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg-elevated);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .perm-detail {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 6px 8px;
+    background: var(--bg-base);
+    border-radius: 4px;
+    margin-bottom: 8px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .perm-actions { display: flex; gap: 6px; }
+  .perm-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    letter-spacing: inherit;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .perm-approve { background: var(--accent); color: #FFF; font-weight: 700; }
+  .perm-approve:hover { background: var(--accent-hover); }
+  .perm-deny { background: transparent; color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-default); }
+  .perm-deny:hover { background: var(--bg-hover); }
+  .perm-always { background: transparent; color: var(--text-tertiary); box-shadow: inset 0 0 0 1px var(--border-subtle); font-weight: 400; }
+  .perm-always:hover { color: var(--text-secondary); background: var(--bg-hover); }
+
+  /* ============================================================
+     DIFF STAGING
+     F-080: file header 6px 12px, surface bg, 1px bottom border
+     F-081: lines 20px lh, 12px h-pad, 36px line-num col
+     F-082: collapse centered, surface bg, 2px v-pad
+     F-083: badge 10px, 1px 6px pad, 10px radius
+     F-084: accept success bg white, reject transparent inset border
+     F-135: added rgba(34,197,94,0.08) bg, success text
+     F-136: removed rgba(239,68,68,0.08) bg, error text
+     ============================================================ */
+  .diff { flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 13px; overflow: hidden; }
+  .diff-fh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  .diff-fp { color: var(--text-primary); font-weight: 500; }
+  .diff-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .diff-badge.mod { background: rgba(251,191,36,0.15); color: var(--warning); }
+  .diff-badge.add { background: rgba(34,197,94,0.15); color: var(--success); }
+  .diff-stats { color: var(--text-tertiary); font-size: 11px; }
+  .diff-acts { margin-left: auto; display: flex; gap: 4px; }
+  .diff-btn {
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .diff-accept { background: var(--success); color: #FFF; font-weight: 500; }
+  .diff-accept:hover { filter: brightness(1.1); }
+  .diff-reject { background: transparent; color: var(--text-tertiary); box-shadow: inset 0 0 0 1px var(--border-default); }
+  .diff-reject:hover { color: var(--text-secondary); background: var(--bg-hover); }
+  .diff-lines { padding: 4px 0; }
+  .dl { display: flex; line-height: 20px; padding: 0 12px; }
+  .dl-n { width: 36px; text-align: right; padding-right: 8px; color: var(--text-ghost); flex-shrink: 0; user-select: none; }
+  .dl-c { flex: 1; white-space: pre; }
+  .dl.rem { background: rgba(239,68,68,0.08); }
+  .dl.rem .dl-c { color: var(--error); }
+  .dl.add { background: rgba(34,197,94,0.08); }
+  .dl.add .dl-c { color: var(--success); }
+  .dl.ctx .dl-c { color: var(--text-tertiary); }
+  .diff-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 0;
+    font-size: 11px;
+    color: var(--text-ghost);
+    background: var(--bg-surface);
+    cursor: pointer;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .diff-collapse:hover { color: var(--text-tertiary); }
+
+  /* ============================================================
+     CHAT PANE (Research-informed)
+     F-090: 380px width, 1px right border
+     F-091: header 8px 12px, surface bg, 1px bottom border
+     F-092: messages 16px pad, flex col, 8px v-pad per message
+     F-093: user msg inline-block, 1px default border, 6px radius, input bg, 4px 8px pad
+     F-094: gradient 80px, transparent to bg-base, pointer-events none, z-2
+     F-095: input absolute bottom 12px, left/right 12px, z-20
+     F-096: input 8px 12px pad, elevated bg, 1px default border, 8px radius
+     F-097: hint 10px ghost, space-between
+     F-112: assistant 13px primary 1.6 lh
+     F-113: inline code mono 11px, elevated bg, 1px 4px pad, 3px radius
+     F-141: input focus accent border + 0 0 0 1px accent shadow
+     ============================================================ */
+  .chat-split { display: flex; flex: 1; min-height: 0; }
+  .chat-pane {
+    width: 380px;
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .chat-hdr {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+  }
+  .chat-model {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-weight: 400;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--bg-elevated);
+  }
+  .chat-msgs {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .chat-msg { padding: 8px 0; }
+  .chat-user {
+    display: inline-block;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-input);
+    padding: 4px 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+    max-width: 100%;
+    white-space: pre-wrap;
+  }
+  .chat-ai {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+  .chat-ai p { margin: 6px 0; }
+  .chat-ai p:first-child { margin-top: 0; }
+  .chat-ai code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--bg-elevated);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .chat-grad {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--bg-base));
+    pointer-events: none;
+    z-index: 2;
+  }
+  .chat-input-wrap {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 20;
+  }
+  .chat-input {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    outline: none;
+    resize: none;
+    transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .chat-input::placeholder { color: var(--text-tertiary); }
+  .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .chat-input-hint {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 4px 0;
+    font-size: 10px;
+    color: var(--text-ghost);
+  }
+
+  /* ============================================================
+     MODE INDICATOR
+     F-139: color-coded per mode
+     ============================================================ */
+  .mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .mode.default { color: var(--ai); }
+  .mode.plan { color: var(--info); background: rgba(56,189,248,0.1); }
+  .mode.accept-edits { color: var(--warning); background: rgba(251,191,36,0.1); }
+  .mode.yolo { color: var(--error); background: rgba(239,68,68,0.1); }
+  .mode-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ============================================================
+     GITHUB ACCOUNT SWITCHER (F-220 through F-232)
+     ============================================================ */
+  .ws-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 4px;
+    width: 320px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3), 0 1px 4px rgba(0,0,0,0.15);
+    padding: 4px 0;
+    z-index: 50;
+    font-size: 12px;
+    display: none;
+  }
+  .ws-dropdown.visible { display: block; }
+  /* F-232: recent workspaces at top */
+  .ws-section-label {
+    padding: 6px 12px 2px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-ghost);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ws-item {
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .ws-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .ws-item.active-ws { background: var(--accent-muted); color: var(--text-primary); }
+  /* F-222: avatar 24px circle */
+  .ws-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #FFF;
+    flex-shrink: 0;
+  }
+  .ws-item-info { flex: 1; min-width: 0; }
+  .ws-item-name { font-weight: 500; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ws-item-sub { font-size: 10px; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* F-229: status dot */
+  .ws-status { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .ws-status.connected { background: var(--success); }
+  .ws-status.expired { background: var(--warning); }
+  /* F-223: add account button */
+  .ws-add {
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 2px;
+    transition: color var(--dur-fast) var(--ease-out);
+    font-size: 12px;
+  }
+  .ws-add:hover { color: var(--accent-hover); }
+  .ws-add-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px dashed var(--border-default);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text-ghost);
+  }
+
+  /* ============================================================
+     ANIMATIONS
+     F-160: hover 120ms ease-out (applied throughout via transition)
+     F-162: fade in + translateY 4px, 200ms ease-out
+     F-163: cursor blink 1.2s ease-in-out infinite
+     F-164: prefers-reduced-motion
+     F-167: pending dot pulse
+     ============================================================ */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .blink { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeSlideIn 0.2s var(--ease-out) both; }
+  /* F-164 */
+  @media (prefers-reduced-motion: reduce) {
+    .blink, .fade-in { animation: none; }
+    * { transition-duration: 0ms !important; }
+  }
+
+  /* ============================================================
+     SPEC OVERLAY (Toggle with Shift+S)
+     Shows measurement annotations on the mockup
+     ============================================================ */
+  .spec-overlay { display: none; }
+  .show-spec .spec-overlay {
+    display: block;
+    position: absolute;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .spec-label {
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #FF6B6B;
+    background: rgba(255,107,107,0.12);
+    padding: 1px 4px;
+    border-radius: 2px;
+    border: 1px solid rgba(255,107,107,0.25);
+    white-space: nowrap;
+  }
+  .spec-line {
+    background: rgba(255,107,107,0.3);
+    position: absolute;
+  }
+
+  /* ============================================================
+     SCENE VISIBILITY
+     ============================================================ */
+  .scene { display: none; }
+  .scene.vis { display: flex; flex-direction: column; height: 100%; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Mockup Controls -->
+  <div class="controls">
+    <div class="scene-tabs" id="sceneTabs">
+      <button class="scene-tab active" data-s="0">Boot</button>
+      <button class="scene-tab" data-s="1">Autocomplete</button>
+      <button class="scene-tab" data-s="2">Resolve</button>
+      <button class="scene-tab" data-s="3">Editor+Browser</button>
+      <button class="scene-tab" data-s="4">Sub-agents</button>
+      <button class="scene-tab" data-s="5">Tool approval</button>
+      <button class="scene-tab" data-s="6">Diff staging</button>
+      <button class="scene-tab" data-s="7">Chat+Terminal</button>
+      <button class="scene-tab" data-s="8">GitHub accounts</button>
+    </div>
+    <div class="ctrl-right">
+      <button class="ctrl-btn" id="specBtn" title="Shift+S">Spec overlay</button>
+      <button class="ctrl-btn" id="themeBtn">Light mode</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       IDE FRAME — F-011
+       ============================================================ -->
+  <div class="ide-frame" id="ide">
+    <!-- TITLE BAR — F-001, F-009, F-010 -->
+    <div class="titlebar">
+      <div class="traffic-lights">
+        <div class="traffic-light" style="background:#EF4444"></div>
+        <div class="traffic-light" style="background:#FBBF24"></div>
+        <div class="traffic-light" style="background:#22C55E"></div>
+      </div>
+      <span class="nav-btn">&#9666;</span>
+      <span class="nav-btn">&#9656;</span>
+      <div class="workspace-pill" id="wsPill" style="position:relative">
+        <div class="workspace-dot"></div>
+        <span id="wsName">aether-labs / aether-app</span>
+        <span class="workspace-caret">&#9662;</span>
+        <!-- F-220 to F-232: GitHub account switcher dropdown -->
+        <div class="ws-dropdown" id="wsDropdown">
+          <div class="ws-section-label">Recent</div>
+          <div class="ws-item active-ws">
+            <div class="ws-avatar" style="background:#6366F1">A</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">aether-app</div>
+              <div class="ws-item-sub">aether-labs &middot; main &middot; 2m ago</div>
+            </div>
+            <div class="ws-status connected"></div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-avatar" style="background:#6366F1">A</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">aether-docs</div>
+              <div class="ws-item-sub">aether-labs &middot; main &middot; 1h ago</div>
+            </div>
+            <div class="ws-status connected"></div>
+          </div>
+
+          <div class="ws-section-label" style="margin-top:4px">aether-labs</div>
+          <div class="ws-item">
+            <div class="ws-avatar" style="background:#6366F1">A</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">aether-api</div>
+              <div class="ws-item-sub">TypeScript &middot; updated 3d ago</div>
+            </div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-avatar" style="background:#6366F1">A</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">aether-mobile</div>
+              <div class="ws-item-sub">React Native &middot; updated 1w ago</div>
+            </div>
+          </div>
+
+          <div class="ws-section-label" style="margin-top:4px">josh-personal</div>
+          <div class="ws-item">
+            <div class="ws-avatar" style="background:#22C55E">J</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">prism</div>
+              <div class="ws-item-sub">Electron &middot; updated today</div>
+            </div>
+            <div class="ws-status connected"></div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-avatar" style="background:#22C55E">J</div>
+            <div class="ws-item-info">
+              <div class="ws-item-name">dotfiles</div>
+              <div class="ws-item-sub">Shell &middot; updated 2w ago</div>
+            </div>
+            <div class="ws-status expired" title="Token expired"></div>
+          </div>
+
+          <div class="ws-add">
+            <div class="ws-add-icon">+</div>
+            Add GitHub account
+          </div>
+        </div>
+      </div>
+      <div class="titlebar-actions">
+        <span class="titlebar-action">&#8984;K</span>
+        <span class="titlebar-action">&#9681;</span>
+        <span class="titlebar-action">&#9881;</span>
+      </div>
+      <!-- Spec overlay annotations for titlebar -->
+      <div class="spec-overlay" style="top:0;right:80px"><span class="spec-label">F-001: 38px height</span></div>
+    </div>
+
+    <div class="main-area">
+      <!-- SIDEBAR — F-002 to F-005 -->
+      <div class="sidebar" id="sidebar">
+        <div class="sb-icon active" data-sb="files" title="Files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg></div>
+        <div class="sb-icon" data-sb="search" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-4.35-4.35M11 3a8 8 0 100 16 8 8 0 000-16z"/></svg></div>
+        <div class="sb-icon" data-sb="terminal" title="Terminal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+        <div class="sb-icon" data-sb="git" title="Source Control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a3 3 0 100-6 3 3 0 000 6zM6 9a3 3 0 100-6 3 3 0 000 6zM6 21V9a9 9 0 009 9"/></svg></div>
+        <div class="sb-spacer"></div>
+        <div class="sb-icon" data-sb="claude" title="Claude"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <!-- Spec overlay -->
+        <div class="spec-overlay" style="bottom:4px;left:52px"><span class="spec-label">F-002: 48px &middot; F-003: 8px pad, 2px gap &middot; F-004: 36&times;36, 6px r</span></div>
+      </div>
+
+      <div class="content">
+        <!-- ============================================================
+             SCENE 0: BOOT — F-200
+             ============================================================ -->
+        <div class="scene vis" id="s0">
+          <div class="tab-bar"><div class="tab active">Terminal: claude</div><div class="tab-add">+</div></div>
+          <div class="term">
+            <div class="tl"><span class="pr">~/aether-app $</span> <span class="tw">claude</span></div>
+            <div style="margin:8px 0;color:var(--text-primary)">
+              <div>&#9581;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9584;</div>
+              <div>&#9474;  <span class="am">Claude Code</span> v1.0.8              &#9474;</div>
+              <div>&#9584;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9581;</div>
+            </div>
+            <div class="tl"><span class="am">&#10217;</span> <span class="tw">Welcome! I can see this is an Electron + React</span></div>
+            <div class="tl"><span class="tw">&nbsp;&nbsp;project using Vite. What would you like to build?</span></div>
+            <div style="height:16px"></div>
+            <div class="tl"><span class="am">&#10217;</span> <span class="td blink">&#9608;</span></div>
+            <!-- Spec overlay -->
+            <div class="spec-overlay" style="top:4px;right:4px"><span class="spec-label">F-020: 12px top, 16px sides &middot; F-021: 2px margin, 20px lh &middot; F-101: JBMono 13px</span></div>
+          </div>
+          <div class="suggestions">
+            <span class="pill">npm run dev</span>
+            <span class="pill">npm test</span>
+            <span class="pill">git status</span>
+            <span class="pill">claude -c</span>
+            <div class="spec-overlay" style="right:4px;top:-14px"><span class="spec-label">F-022: surface bg, 6px 12px &middot; F-023: pills 4px 10px, 4px r</span></div>
+          </div>
+        </div>
+
+        <!-- SCENE 1: AUTOCOMPLETE — F-030 to F-034, F-105 to F-107, F-134, F-174, F-203 -->
+        <div class="scene" id="s1">
+          <div class="tab-bar"><div class="tab active">Terminal: claude</div><div class="tab-add">+</div></div>
+          <div class="term">
+            <div class="tl"><span class="pr">~/aether-app $</span> <span class="tw">claude --</span><span class="td blink">&#9608;</span></div>
+            <div class="ac-overlay fade-in" style="position:relative">
+              <div class="ac-group">Session</div>
+              <div class="ac-item"><span class="ac-flag">-c, --continue</span><span class="ac-desc">Resume most recent session</span></div>
+              <div class="ac-item"><span class="ac-flag">-r, --resume &lt;id&gt;</span><span class="ac-desc">Resume session by name</span></div>
+              <div class="ac-group">Model</div>
+              <div class="ac-item"><span class="ac-flag">--model &lt;model&gt;</span><span class="ac-desc">Set model (opus, sonnet)</span></div>
+              <div class="ac-item"><span class="ac-flag">--effort &lt;level&gt;</span><span class="ac-desc">low / medium / high / max</span></div>
+              <div class="ac-group">Permissions</div>
+              <div class="ac-item sel"><span class="ac-flag">--dangerously-skip-permissions</span><span class="ac-desc">Skip all prompts</span></div>
+              <div class="ac-warn">&#9888; Use only in trusted environments. Claude will execute without confirmation.</div>
+              <!-- Spec overlay -->
+              <div class="spec-overlay" style="top:4px;right:4px"><span class="spec-label">F-030: elevated bg, 8px r, 420px max &middot; F-032: shadow &middot; F-134: sel=accent-muted</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 2: COMMAND RESOLVE — F-040 to F-042, F-173, F-201, F-202 -->
+        <div class="scene" id="s2">
+          <div class="tab-bar"><div class="tab active">Terminal</div><div class="tab-add">+</div></div>
+          <div class="term">
+            <div class="tl"><span class="pr">~/aether-app $</span> <span class="tw">start dev server</span></div>
+            <div class="resolve fade-in">
+              <div class="resolve-cmd">&#8594; <code>npm run dev</code></div>
+              <div class="resolve-src">Resolved from package.json &#8594; "dev": "vite"</div>
+              <div class="resolve-hint"><kbd>Enter</kbd> to run &middot; <kbd>Esc</kbd> to cancel &middot; <kbd>Tab</kbd> to edit</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="tl"><span class="pr">~/aether-app $</span> <span class="tw">run tests</span></div>
+            <div class="resolve fade-in">
+              <div class="resolve-cmd">&#8594; <code>npm run test</code></div>
+              <div class="resolve-src">Resolved from package.json &#8594; "test": "vitest"</div>
+              <div class="resolve-hint"><kbd>Enter</kbd> to run &middot; <kbd>Esc</kbd> to cancel</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="tl"><span class="pr">~/aether-app $</span> <span class="tw">deploy</span></div>
+            <div class="resolve warn fade-in">
+              <div class="resolve-cmd" style="color:var(--warning)">&#9888; No deploy script found</div>
+              <div class="resolve-src" style="color:var(--text-tertiary)">Suggestions:</div>
+              <div style="margin-top:2px"><code style="color:var(--accent-hover);font-family:'JetBrains Mono',monospace;font-size:12px">&#8594; vercel deploy</code></div>
+              <div style="margin-top:2px"><code style="color:var(--accent-hover);font-family:'JetBrains Mono',monospace;font-size:12px">&#8594; netlify deploy --prod</code></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 3: EDITOR + BROWSER — F-050 to F-054 -->
+        <div class="scene" id="s3">
+          <div class="tab-bar">
+            <div class="tab active"><span class="tab-icon" style="color:var(--info)">TS</span> App.tsx</div>
+            <div class="tab"><span class="tab-icon" style="color:var(--success)">&#9679;</span> preview</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div style="display:flex;flex:1;min-height:0">
+            <div class="editor-pane">
+              <div class="line-nums" id="ln3"></div>
+              <div class="editor-code" id="ec3"></div>
+            </div>
+            <div class="browser-pane">
+              <div class="browser-bar">
+                <span class="browser-nav">&#9668;</span><span class="browser-nav">&#9658;</span><span class="browser-nav">&#8635;</span>
+                <div class="browser-url">localhost:5173</div>
+              </div>
+              <div class="browser-content">
+                <div style="font-size:22px;font-weight:600;color:#111113;font-family:'Inter',sans-serif">Aether App</div>
+                <div style="padding:8px 24px;background:#4F46E5;color:#FFF;border-radius:8px;font-size:14px;font-weight:500;font-family:'Inter',sans-serif">Count: 0</div>
+                <div style="font-size:12px;color:#9D9DA6;font-family:'Inter',sans-serif">Live preview from Claude's output</div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-panel">
+            <div class="bp-tabs"><div class="bp-tab active">Terminal</div><div class="bp-tab">Problems</div><div class="bp-tab">Output</div></div>
+            <div class="bp-content">
+              <div><span class="am">&#10217;</span> Created <span class="tp">src/App.tsx</span> and <span class="tp">src/ui/Button.tsx</span></div>
+              <div style="margin-top:2px"><span class="am">&#10217;</span> <span class="tw">Dev server running at localhost:5173</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 4: SUB-AGENTS — F-060 to F-062, F-204 -->
+        <div class="scene" id="s4">
+          <div class="tab-bar">
+            <div class="tab active">Terminal: claude</div>
+            <div class="tab" style="color:var(--info)"><span class="tab-icon" style="color:var(--info)">&#9679;</span> Agent: reviewer</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div style="display:flex;flex:1;min-height:0">
+            <div class="term" style="flex:1">
+              <div class="tl"><span class="am">&#10217;</span> <span class="tw">Building the auth module. I've spawned</span></div>
+              <div class="tl"><span class="tw">&nbsp;&nbsp;a code reviewer to check security while</span></div>
+              <div class="tl"><span class="tw">&nbsp;&nbsp;I continue building.</span></div>
+              <div style="height:12px"></div>
+              <div class="tl"><span class="am">&#10217;</span> Created <span class="tp">src/auth/oauth.ts</span></div>
+              <div class="tl"><span class="am">&#10217;</span> Created <span class="tp">src/auth/session.ts</span></div>
+              <div style="height:12px"></div>
+              <div class="tl"><span class="am">&#10217;</span> <span class="tw">Adding PKCE flow now...</span><span class="td blink">&#9608;</span></div>
+            </div>
+            <div class="agent-pane">
+              <div class="agent-hdr"><div class="agent-dot" style="background:var(--info)"></div>code-reviewer &middot; sonnet &middot; Read, Grep, Glob</div>
+              <div class="tl"><span style="color:var(--info)">&#10217;</span> <span class="tw">Scanning src/auth/...</span></div>
+              <div style="height:8px"></div>
+              <div class="tl"><span class="te">&#9679;</span> <span class="tw">SQL injection risk</span></div>
+              <div class="tl"><span class="td">&nbsp;&nbsp;src/auth/query.ts:42</span></div>
+              <div class="tl"><span class="td">&nbsp;&nbsp;Direct string interpolation</span></div>
+              <div style="height:6px"></div>
+              <div class="tl"><span class="twr">&#9679;</span> <span class="tw">Missing CSRF validation</span></div>
+              <div class="tl"><span class="td">&nbsp;&nbsp;src/auth/middleware.ts:18</span></div>
+              <div style="height:6px"></div>
+              <div class="tl"><span class="ts">&#9679;</span> <span class="tw">Token rotation looks good</span></div>
+              <div style="height:8px"></div>
+              <div class="tl"><span style="color:var(--info)">&#10217;</span> <span class="td">Scanned 4/12 files...</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 5: TOOL APPROVAL — F-070 to F-076, F-108 to F-111, F-176, F-177, F-205 -->
+        <div class="scene" id="s5">
+          <div class="tab-bar"><div class="tab active">Terminal: claude</div><div class="tab-add">+</div></div>
+          <div class="term" style="overflow-y:auto;padding-bottom:40px">
+            <div class="tl"><span class="am">&#10217;</span> <span class="tw">I'll create the auth middleware and update the config.</span></div>
+            <!-- Completed tool call -->
+            <div class="tc-card fade-in">
+              <div class="tc-hdr">
+                <svg class="tc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
+                <span class="tc-name">Read</span>
+                <span class="tc-path">src/config/auth.ts</span>
+                <span class="tc-status" style="color:var(--success)"><span>&#10003;</span> 48 lines</span>
+              </div>
+              <div class="tc-body" id="tcBody1">import { z } from 'zod'
+
+export const authConfig = z.object({
+  provider: z.enum(['clerk', 'auth0', 'custom']),
+  sessionStrategy: z.enum(['jwt', 'database']),
+  tokenExpiry: z.number().default(3600),
+  refreshWindow: z.number().default(300),
+  allowedOrigins: z.array(z.string()),
+  rateLimiting: z.object({
+    maxAttempts: z.number().default(5),
+    windowMs: z.number().default(900000),
+  }),
+})</div>
+              <div class="tc-expand" onclick="toggleExpand(this,'tcBody1')">Show more</div>
+            </div>
+
+            <div class="tl" style="margin-top:4px"><span class="am">&#10217;</span> <span class="tw">I see the config structure. Let me create the middleware.</span></div>
+
+            <!-- Pending tool call — F-074 -->
+            <div class="tc-card pending fade-in">
+              <div class="tc-hdr">
+                <svg class="tc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>
+                <span class="tc-name">Write</span>
+                <span class="tc-path">src/middleware/auth.ts</span>
+                <span class="tc-status" style="color:var(--warning)"><span class="blink">&#9679;</span> pending</span>
+              </div>
+              <div class="tc-body" id="tcBody2">import { NextRequest, NextResponse } from 'next/server'
+import { verifyToken } from '@/lib/auth'
+import { authConfig } from '@/config/auth'
+
+export async function authMiddleware(req: NextRequest) {
+  const token = req.headers.get('Authorization')?.replace('Bearer ', '')
+
+  if (!token) {
+    return NextResponse.json(
+      { error: 'Missing auth token' },
+      { status: 401 }
+    )
+  }</div>
+              <div class="tc-expand" onclick="toggleExpand(this,'tcBody2')">Show more</div>
+            </div>
+
+            <!-- Inline permission — F-075, F-076 -->
+            <div class="perm fade-in">
+              <div class="perm-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Allow write to <code>src/middleware/auth.ts</code>?
+              </div>
+              <div class="perm-detail">+ new file: 42 lines of TypeScript</div>
+              <div class="perm-actions">
+                <button class="perm-btn perm-approve">Allow</button>
+                <button class="perm-btn perm-deny">Deny</button>
+                <button class="perm-btn perm-always">Always allow writes</button>
+              </div>
+            </div>
+          </div>
+          <div class="suggestions">
+            <span class="pill"><span class="mode-dot" style="background:var(--ai);width:5px;height:5px;border-radius:50%"></span> Mode: default</span>
+            <span class="pill">/compact</span>
+            <span class="pill">Approve all edits</span>
+          </div>
+        </div>
+
+        <!-- SCENE 6: DIFF STAGING — F-080 to F-084, F-135, F-136, F-179, F-180, F-206 -->
+        <div class="scene" id="s6">
+          <div class="tab-bar">
+            <div class="tab active"><span class="tab-icon" style="color:var(--warning)">M</span> auth.ts (diff)</div>
+            <div class="tab">Terminal: claude</div>
+            <div class="tab-add">+</div>
+          </div>
+          <div class="diff" style="flex:1;overflow:auto">
+            <div class="diff-fh">
+              <span class="diff-fp">src/config/auth.ts</span>
+              <span class="diff-badge mod">modified</span>
+              <span class="diff-stats">+8 -2</span>
+              <div class="diff-acts"><button class="diff-btn diff-accept">Accept</button><button class="diff-btn diff-reject">Reject</button></div>
+            </div>
+            <div class="diff-lines">
+              <div class="dl ctx"><span class="dl-n">1</span><span class="dl-c"><span style="color:var(--kw)">import</span> { z } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'zod'</span></span></div>
+              <div class="dl ctx"><span class="dl-n">2</span><span class="dl-c"></span></div>
+              <div class="dl ctx"><span class="dl-n">3</span><span class="dl-c"><span style="color:var(--kw)">export const</span> authConfig = z.object({</span></div>
+              <div class="dl ctx"><span class="dl-n">4</span><span class="dl-c">  provider: z.enum([<span style="color:var(--str)">'clerk'</span>, <span style="color:var(--str)">'auth0'</span>, <span style="color:var(--str)">'custom'</span>]),</span></div>
+              <div class="dl rem"><span class="dl-n">5</span><span class="dl-c">  sessionStrategy: z.enum([<span style="color:var(--str)">'jwt'</span>]),</span></div>
+              <div class="dl add"><span class="dl-n">5</span><span class="dl-c">  sessionStrategy: z.enum([<span style="color:var(--str)">'jwt'</span>, <span style="color:var(--str)">'database'</span>]),</span></div>
+              <div class="dl ctx"><span class="dl-n">6</span><span class="dl-c">  tokenExpiry: z.number().default(<span style="color:var(--num)">3600</span>),</span></div>
+              <div class="dl rem"><span class="dl-n">7</span><span class="dl-c">  refreshWindow: z.number().default(<span style="color:var(--num)">300</span>),</span></div>
+              <div class="dl add"><span class="dl-n">7</span><span class="dl-c">  refreshWindow: z.number().default(<span style="color:var(--num)">600</span>),</span></div>
+              <div class="dl ctx"><span class="dl-n">8</span><span class="dl-c">  allowedOrigins: z.array(z.string()),</span></div>
+              <div class="diff-collapse">&#183;&#183;&#183; 4 unchanged lines &#183;&#183;&#183;</div>
+              <div class="dl add"><span class="dl-n">13</span><span class="dl-c">  <span style="color:var(--cm)">// CSRF protection settings</span></span></div>
+              <div class="dl add"><span class="dl-n">14</span><span class="dl-c">  csrf: z.object({</span></div>
+              <div class="dl add"><span class="dl-n">15</span><span class="dl-c">    enabled: z.boolean().default(<span style="color:var(--kw)">true</span>),</span></div>
+              <div class="dl add"><span class="dl-n">16</span><span class="dl-c">    tokenHeader: z.string().default(<span style="color:var(--str)">'X-CSRF-Token'</span>),</span></div>
+              <div class="dl add"><span class="dl-n">17</span><span class="dl-c">    excludePaths: z.array(z.string()).default([]),</span></div>
+              <div class="dl add"><span class="dl-n">18</span><span class="dl-c">  }).default({}),</span></div>
+              <div class="dl ctx"><span class="dl-n">19</span><span class="dl-c">})</span></div>
+            </div>
+
+            <div class="diff-fh" style="margin-top:4px">
+              <span class="diff-fp">src/middleware/auth.ts</span>
+              <span class="diff-badge add">new file</span>
+              <span class="diff-stats">+42</span>
+              <div class="diff-acts"><button class="diff-btn diff-accept">Accept</button><button class="diff-btn diff-reject">Reject</button></div>
+            </div>
+            <div class="diff-lines">
+              <div class="dl add"><span class="dl-n">1</span><span class="dl-c"><span style="color:var(--kw)">import</span> { NextRequest, NextResponse } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'next/server'</span></span></div>
+              <div class="dl add"><span class="dl-n">2</span><span class="dl-c"><span style="color:var(--kw)">import</span> { verifyToken } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'@/lib/auth'</span></span></div>
+              <div class="dl add"><span class="dl-n">3</span><span class="dl-c"><span style="color:var(--kw)">import</span> { authConfig } <span style="color:var(--kw)">from</span> <span style="color:var(--str)">'@/config/auth'</span></span></div>
+              <div class="dl add"><span class="dl-n">4</span><span class="dl-c"></span></div>
+              <div class="dl add"><span class="dl-n">5</span><span class="dl-c"><span style="color:var(--kw)">export async function</span> <span style="color:var(--fn)">authMiddleware</span>(req: NextRequest) {</span></div>
+              <div class="diff-collapse">&#183;&#183;&#183; +37 more lines &#183;&#183;&#183;</div>
+            </div>
+          </div>
+          <div class="suggestions" style="justify-content:space-between">
+            <span style="font-size:11px;color:var(--text-secondary)">Claude modified 2 files &middot; <span style="color:var(--success)">+50</span> <span style="color:var(--error)">-2</span></span>
+            <span style="display:flex;gap:6px">
+              <span class="pill" style="color:var(--success);border-color:rgba(34,197,94,0.3)">Accept all</span>
+              <span class="pill" style="color:var(--error);border-color:rgba(239,68,68,0.3)">Reject all</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- SCENE 7: CHAT + TERMINAL — F-090 to F-097, F-112, F-113, F-141, F-207 -->
+        <div class="scene" id="s7">
+          <div class="tab-bar"><div class="tab active">Terminal: claude</div><div class="tab-add">+</div></div>
+          <div class="chat-split">
+            <div class="chat-pane">
+              <div class="chat-hdr">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ai)" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Claude
+                <span class="chat-model">opus &middot; 1M</span>
+                <span class="mode plan" style="margin-left:auto"><span class="mode-dot"></span>plan</span>
+              </div>
+              <div class="chat-msgs">
+                <div class="chat-msg"><div class="chat-user">Add CSRF protection to the auth middleware</div></div>
+                <div class="chat-msg">
+                  <div class="chat-ai">
+                    <p>I'll add CSRF protection. Here's my plan:</p>
+                    <p>1. Add CSRF config to <code>authConfig</code> schema</p>
+                    <p>2. Create token generation in <code>session.ts</code></p>
+                    <p>3. Add validation middleware that checks <code>X-CSRF-Token</code> header</p>
+                    <p>4. Skip CSRF for safe methods (GET, HEAD, OPTIONS)</p>
+                  </div>
+                </div>
+                <div class="chat-msg"><div class="chat-user">Looks good, go ahead</div></div>
+                <div class="chat-msg">
+                  <div class="chat-ai">
+                    <p>Working on it. I've updated the config and created the middleware.</p>
+                    <div class="tc-card" style="margin:6px 0">
+                      <div class="tc-hdr" style="padding:6px 10px">
+                        <svg class="tc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4z"/></svg>
+                        <span class="tc-name" style="font-size:11px">Edit</span>
+                        <span class="tc-path" style="font-size:10px">src/config/auth.ts</span>
+                        <span class="tc-status" style="color:var(--success);font-size:10px">&#10003;</span>
+                      </div>
+                    </div>
+                    <div class="tc-card" style="margin:6px 0">
+                      <div class="tc-hdr" style="padding:6px 10px">
+                        <svg class="tc-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9zM13 2v7h7"/></svg>
+                        <span class="tc-name" style="font-size:11px">Write</span>
+                        <span class="tc-path" style="font-size:10px">src/middleware/csrf.ts</span>
+                        <span class="tc-status blink" style="color:var(--warning);font-size:10px">&#9679;</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chat-grad"></div>
+              </div>
+              <div class="chat-input-wrap">
+                <input class="chat-input" placeholder="Ask Claude..." />
+                <div class="chat-input-hint"><span>@ to mention &middot; / for commands</span><span>&#8984;Enter to send</span></div>
+              </div>
+            </div>
+            <div class="term" style="flex:1;border-left:1px solid var(--border-subtle)">
+              <div class="tl"><span class="am">&#10217;</span> <span class="tw">Updating auth config with CSRF settings...</span></div>
+              <div style="height:4px"></div>
+              <div class="tl"><span class="am">&#10217;</span> Edited <span class="tp">src/config/auth.ts</span> <span class="ts">+8</span> <span class="te">-2</span></div>
+              <div class="tl"><span class="am">&#10217;</span> Creating <span class="tp">src/middleware/csrf.ts</span><span class="td blink">&#9608;</span></div>
+              <div style="height:16px"></div>
+              <div style="border-top:1px solid var(--border-subtle);padding-top:8px;margin-top:8px">
+                <div class="tl" style="font-family:'Inter',sans-serif;font-size:11px;color:var(--text-ghost)">Claude &middot; opus &middot; 32.1k tokens &middot; $0.28 &middot; 14s elapsed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENE 8: GITHUB ACCOUNTS — F-220 to F-232 -->
+        <div class="scene" id="s8">
+          <div class="tab-bar"><div class="tab active">Terminal: claude</div><div class="tab-add">+</div></div>
+          <div style="display:flex;flex:1;min-height:0">
+            <!-- Sidebar expanded to show accounts panel — F-221 -->
+            <div style="width:240px;background:var(--bg-surface);border-right:1px solid var(--border-subtle);display:flex;flex-direction:column;overflow:hidden">
+              <div style="padding:8px 12px;font-size:11px;font-weight:500;letter-spacing:0.02em;text-transform:uppercase;color:var(--text-ghost)">GitHub Accounts</div>
+
+              <!-- F-222: Account entries with avatar, username, status -->
+              <div style="padding:0 8px">
+                <!-- Account 1 — F-230: color-coded indicator -->
+                <div style="padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--accent-muted)" class="fade-in">
+                  <div class="ws-avatar" style="background:#6366F1;width:28px;height:28px;font-size:12px">A</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:12px;font-weight:500;color:var(--text-primary)">aether-labs</div>
+                    <div style="font-size:10px;color:var(--text-tertiary)">Organization &middot; 4 repos</div>
+                  </div>
+                  <div class="ws-status connected"></div>
+                </div>
+
+                <div style="height:4px"></div>
+
+                <!-- Account 2 -->
+                <div style="padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;cursor:pointer" class="fade-in">
+                  <div class="ws-avatar" style="background:#22C55E;width:28px;height:28px;font-size:12px">J</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:12px;font-weight:500;color:var(--text-secondary)">josh-personal</div>
+                    <div style="font-size:10px;color:var(--text-tertiary)">Personal &middot; 12 repos</div>
+                  </div>
+                  <div class="ws-status connected"></div>
+                </div>
+
+                <div style="height:4px"></div>
+
+                <!-- Account 3 — F-231: expired token -->
+                <div style="padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;cursor:pointer" class="fade-in">
+                  <div class="ws-avatar" style="background:#EF4444;width:28px;height:28px;font-size:12px">W</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:12px;font-weight:500;color:var(--text-secondary)">work-corp</div>
+                    <div style="font-size:10px;color:var(--warning)">Token expired &middot; click to re-auth</div>
+                  </div>
+                  <div class="ws-status expired"></div>
+                </div>
+              </div>
+
+              <div style="flex:1"></div>
+
+              <!-- F-223: Add account button -->
+              <div style="padding:8px 12px;border-top:1px solid var(--border-subtle)">
+                <div style="padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-tertiary);font-size:12px" onmouseover="this.style.color='var(--accent-hover)'" onmouseout="this.style.color='var(--text-tertiary)'">
+                  <div style="width:28px;height:28px;border-radius:50%;border:1px dashed var(--border-default);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-ghost)">+</div>
+                  Add GitHub account
+                </div>
+              </div>
+            </div>
+
+            <!-- Terminal showing OAuth device flow — F-224 -->
+            <div class="term" style="flex:1">
+              <div class="tl"><span class="pr">~/prism $</span> <span class="tw">prism login</span></div>
+              <div style="height:8px"></div>
+              <div class="tl"><span class="tw">GitHub OAuth Device Flow</span></div>
+              <div style="height:4px"></div>
+              <div class="tl">Open <span class="tp">https://github.com/login/device</span></div>
+              <div class="tl">and enter code: <span style="color:var(--accent);font-weight:500;letter-spacing:0.1em">ABCD-1234</span></div>
+              <div style="height:8px"></div>
+              <div class="tl"><span class="td">Waiting for authorization...</span><span class="td blink">&#9608;</span></div>
+              <div style="height:16px"></div>
+              <div class="tl"><span class="ts">&#10003;</span> <span class="tw">Authenticated as</span> <span style="color:var(--accent)">josh-personal</span></div>
+              <div class="tl"><span class="td">Token stored in system keychain</span></div>
+              <div style="height:8px"></div>
+              <div class="tl"><span class="am">&#10217;</span> <span class="tw">3 accounts connected. Switch with the sidebar or workspace pill.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR — F-007, F-104 -->
+    <div class="statusbar" id="sbar">
+      <span style="color:var(--ai)">&#9889; Claude: ready</span>
+      <span style="color:var(--text-primary)">&#9095; main</span>
+      <span class="sb-right"><span>TypeScript + React</span><span>Node 20.11</span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- Scene switching ----
+const tabs = document.querySelectorAll('.scene-tab');
+const scenes = document.querySelectorAll('.scene');
+const sbar = document.getElementById('sbar');
+const sbIcons = document.querySelectorAll('.sb-icon');
+
+const sbarHTML = {
+  0: '<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="sb-right"><span>TypeScript + React</span><span>Node 20.11</span></span>',
+  1: '<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="sb-right"><span>TypeScript + React</span><span>Node 20.11</span></span>',
+  2: '<span style="color:var(--ai)">&#9889; Claude: ready</span><span style="color:var(--text-primary)">&#9095; main</span><span class="sb-right"><span>TypeScript + React</span><span>Node 20.11</span></span>',
+  3: '<span style="color:var(--ai)">&#9889; Claude: active</span><span style="color:var(--text-primary)">&#9095; main</span><span class="sb-right"><span>TypeScript + React</span><span>Tokens: 12.4k &middot; $0.11</span></span>',
+  4: '<span style="color:var(--ai)">&#9889; Claude: active</span><span style="color:var(--text-primary)">&#9095; feat/auth</span><span style="color:var(--info)">Reviewer: scanning</span><span class="sb-right"><span>TypeScript + React</span><span>Tokens: 28.4k &middot; $0.24</span></span>',
+  5: '<span style="color:var(--warning)">&#9889; Claude: awaiting approval</span><span style="color:var(--text-primary)">&#9095; feat/auth</span><span class="sb-right"><span>Mode: default</span><span>Tokens: 18.2k &middot; $0.16</span></span>',
+  6: '<span style="color:var(--ai)">&#9889; Claude: done</span><span style="color:var(--text-primary)">&#9095; feat/csrf</span><span style="color:var(--success)">+50</span> <span style="color:var(--error)">-2</span><span class="sb-right"><span>2 files changed</span><span>Tokens: 32.1k &middot; $0.28</span></span>',
+  7: '<span style="color:var(--ai)">&#9889; Claude: writing</span><span style="color:var(--text-primary)">&#9095; feat/csrf</span><span style="color:var(--info)">plan mode</span><span class="sb-right"><span>opus &middot; 1M ctx</span><span>32.1k tokens &middot; $0.28</span></span>',
+  8: '<span style="color:var(--success)">&#9889; 3 accounts connected</span><span style="color:var(--text-primary)">&#9095; main</span><span class="sb-right"><span>josh-personal</span><span>aether-labs &middot; work-corp</span></span>',
+};
+
+const activeSB = {0:'terminal',1:'terminal',2:'terminal',3:'files',4:'terminal',5:'terminal',6:'git',7:'claude',8:'files'};
+
+function setScene(i) {
+  tabs.forEach(t => t.classList.remove('active'));
+  scenes.forEach(s => s.classList.remove('vis'));
+  tabs[i].classList.add('active');
+  document.getElementById('s'+i).classList.add('vis');
+  sbar.innerHTML = sbarHTML[i] || sbarHTML[0];
+  sbIcons.forEach(ic => ic.classList.remove('active'));
+  const target = activeSB[i] || 'terminal';
+  document.querySelector(`.sb-icon[data-sb="${target}"]`)?.classList.add('active');
+}
+tabs.forEach(t => t.addEventListener('click', () => setScene(+t.dataset.s)));
+
+// ---- Theme toggle ----
+const themeBtn = document.getElementById('themeBtn');
+let dark = true;
+themeBtn.addEventListener('click', () => {
+  dark = !dark;
+  document.getElementById('app').classList.toggle('light', !dark);
+  document.body.classList.toggle('light-body', !dark);
+  themeBtn.textContent = dark ? 'Light mode' : 'Dark mode';
+});
+
+// ---- Spec overlay toggle (Shift+S) ----
+const specBtn = document.getElementById('specBtn');
+let showSpec = false;
+function toggleSpec() {
+  showSpec = !showSpec;
+  document.getElementById('ide').classList.toggle('show-spec', showSpec);
+  specBtn.classList.toggle('active-overlay', showSpec);
+}
+specBtn.addEventListener('click', toggleSpec);
+
+// ---- Tool body expand/collapse — F-176 ----
+function toggleExpand(btn, bodyId) {
+  const body = document.getElementById(bodyId);
+  body.classList.toggle('expanded');
+  btn.textContent = body.classList.contains('expanded') ? 'Show less' : 'Show more';
+}
+
+// ---- Workspace dropdown toggle — F-220 ----
+const wsPill = document.getElementById('wsPill');
+const wsDD = document.getElementById('wsDropdown');
+wsPill.addEventListener('click', (e) => {
+  e.stopPropagation();
+  wsDD.classList.toggle('visible');
+});
+document.addEventListener('click', () => wsDD.classList.remove('visible'));
+
+// ---- Editor code (Scene 3) — F-050, F-051, F-150-F-156 ----
+const codeLines = [
+  [{c:'kw',t:'import'},{c:'',t:' { '},{c:'',t:'useState'},{c:'',t:' } '},{c:'kw',t:'from'},{c:'str',t:" 'react'"}],
+  [{c:'kw',t:'import'},{c:'',t:' { '},{c:'',t:'Button'},{c:'',t:' } '},{c:'kw',t:'from'},{c:'str',t:" './ui/Button'"}],
+  [],
+  [{c:'kw',t:'export default function'},{c:'fn',t:' App'},{c:'punc',t:'() {'}],
+  [{c:'',t:'  '},{c:'kw',t:'const'},{c:'',t:' [count, setCount] = '},{c:'fn',t:'useState'},{c:'punc',t:'('},{c:'num',t:'0'},{c:'punc',t:')'}],
+  [],
+  [{c:'',t:'  '},{c:'kw',t:'return'},{c:'punc',t:' ('}],
+  [{c:'',t:'    <'},{c:'fn',t:'div'},{c:'',t:' className='},{c:'str',t:'"container"'},{c:'punc',t:'>'}],
+  [{c:'',t:'      <'},{c:'fn',t:'h1'},{c:'punc',t:'>'},{c:'',t:'Aether App'},{c:'punc',t:'</'},{c:'fn',t:'h1'},{c:'punc',t:'>'}],
+  [{c:'',t:'      <'},{c:'tp',t:'Button'},{c:'',t:' onClick='},{c:'punc',t:'{() => '},{c:'fn',t:'setCount'},{c:'punc',t:'(c => c + '},{c:'num',t:'1'},{c:'punc',t:')}>'}],
+  [{c:'',t:'        Count: '},{c:'punc',t:'{count}'}],
+];
+const ln3 = document.getElementById('ln3');
+const ec3 = document.getElementById('ec3');
+codeLines.forEach((tokens, i) => {
+  const n = document.createElement('div'); n.className = 'ln'; n.textContent = i + 1; ln3.appendChild(n);
+  const l = document.createElement('div'); l.className = 'cl';
+  tokens.forEach(tok => {
+    const s = document.createElement('span');
+    s.style.color = tok.c ? `var(--${tok.c})` : 'var(--text-primary)';
+    s.textContent = tok.t;
+    l.appendChild(s);
+  });
+  ec3.appendChild(l);
+});
+
+// ---- Keyboard shortcuts ----
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'S' && e.shiftKey) { toggleSpec(); return; }
+  const n = parseInt(e.key);
+  if (n >= 1 && n <= 9 && !e.ctrlKey && !e.metaKey && !e.altKey) setScene(n - 1);
+  if (e.key === 'ArrowRight') {
+    const cur = [...tabs].findIndex(t => t.classList.contains('active'));
+    if (cur < tabs.length - 1) setScene(cur + 1);
+  }
+  if (e.key === 'ArrowLeft') {
+    const cur = [...tabs].findIndex(t => t.classList.contains('active'));
+    if (cur > 0) setScene(cur - 1);
+  }
+});
+</script>
+</body>
+</html>
